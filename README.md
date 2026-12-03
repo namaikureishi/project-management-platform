@@ -25,8 +25,21 @@ The frontend runs at http://localhost:5173.
 
 ### Backend
 
-Backend setup is in progress.
+### Backend Setup
 
+From the root directory, run:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+flask --app main run --debug
+```
+
+The backend runs at http://localhost:5000.
+
+Both the frontend and backend servers must be running during local development.
 
 
 Deployed app link: https://project-management-app-516323.uk.r.appspot.com/

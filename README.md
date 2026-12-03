@@ -14,14 +14,30 @@ A full-stack project management application for managing projects, tasks, team c
 
 ## Project Structure
 
+
 ```text
 project-management-platform/
 ├── backend/
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   └── auth.py
 │   ├── main.py
 │   ├── db.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── CreateProject.jsx
+│   │   │   └── ProjectCard.jsx
+│   │   ├── pages/
+│   │   │   └── Auth.jsx
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
 ├── database/
 ├── .gitignore
 └── README.md
@@ -72,10 +88,11 @@ Never commit the .env file or any database credentials.
 
 ### 4. Google Cloud Setup
 
-Install the Google Cloud CLI and Cloud SQL Auth Proxy.
 
-- https://cloud.google.com/sdk/docs/install
-- https://cloud.google.com/sql/docs/mysql/sql-proxy
+Install the following tools:
+
+- [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
+- [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/mysql/sql-proxy)
 
 Authenticate with Google Cloud:
 

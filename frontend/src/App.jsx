@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Auth from './pages/Auth'
 import './App.css'
 import CreateProject from './components/CreateProject'
+import ProjectCard from './components/ProjectCard'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -87,10 +88,24 @@ function App() {
       {projects.length === 0 && <p>No projects to display.</p>}
 
       {projects.map(project => (
-        <div key={project.project_id}>
-          <h3>{project.project_name}</h3>
-          <p>{project.description}</p>
-        </div>
+        <ProjectCard
+          key={project.project_id}
+          project={project}
+          onUpdated={updatedProject =>
+            setProjects(previous =>
+              previous.map(p =>
+                p.project_id === updatedProject.project_id
+                  ? updatedProject
+                  : p
+              )
+            )
+          }
+          onDeleted={projectId =>
+            setProjects(previous =>
+              previous.filter(p => p.project_id !== projectId)
+            )
+          }
+        />
       ))}
     </main>
   )

@@ -17,11 +17,22 @@ A full-stack project management application for managing projects, tasks, team c
 ```text
 project-management-platform/
 ├── backend/
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   └── auth.py
 │   ├── main.py
 │   ├── db.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
+│   └── src/
+│       ├── components/
+│       │   ├── CreateProject.jsx
+│       │   └── ProjectCard.jsx
+│       ├── pages/
+│       │   └── Auth.jsx
+│       ├── App.jsx
+│       └── App.css
 ├── database/
 ├── .gitignore
 └── README.md
@@ -65,10 +76,15 @@ Inside the backend directory, copy the environment template:
 ```bash
 cp .env.example .env
 ```
+Update `DB_USER` and `DB_PASSWORD` with your individual MySQL credentials.
 
-Update DB_USER and DB_PASSWORD with your individual MySQL credentials.
+Generate a unique Flask secret key:
 
-Never commit the .env file or any database credentials.
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Set `SECRET_KEY` in your `.env` file to the generated value. Make sure not to commit these files. 
 
 ### 4. Google Cloud Setup
 
@@ -135,6 +151,22 @@ All three processes must remain running during local development.
 
 The existing cloud database contains the 14 tables established in Milestone 2.
 
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | /api/health | Backend health check |
+| POST | /api/auth/register | Register a new user |
+| POST | /api/auth/login | Log in |
+| POST | /api/auth/logout | Log out |
+| GET | /api/auth/me | Retrieve authenticated user |
+| GET | /api/projects | Retrieve user's projects |
+| POST | /api/projects | Create a project |
+| PATCH | /api/projects/:id | Update a project (owner only) |
+| DELETE | /api/projects/:id | Delete a project (owner only) |
+
+
 ## Current Status
 
 - React frontend initialized
@@ -156,8 +188,9 @@ Deployed app link: https://project-management-app-516323.uk.r.appspot.com/
 - [x] Implement session management and logout
 - [x] Implement user-specific project retrieval
 - [x] Implement project creation
-- [ ] Implement project editing and deletion
+- [X] Implement project editing and deletion
 - [ ] Implement task management
 - [ ] Implement collaboration features
 - [ ] Implement leaderboard and time tracking
 - [ ] Deploy application to Google App Engine
+

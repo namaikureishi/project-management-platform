@@ -146,3 +146,18 @@ The existing cloud database contains the 14 tables established in Milestone 2.
 Application features and production deployment are in development.
 
 Deployed app link: https://project-management-app-516323.uk.r.appspot.com/
+
+## Current Progress
+
+- [x] Initialize frontend and backend
+- [x] Configure frontend and backend communication
+- [x] Connect backend to Google Cloud SQL
+- [x] Implement user registration and login
+- [x] Implement session management and logout
+- [x] Implement user-specific project retrieval
+- [x] Implement project creation
+- [ ] Implement project editing and deletion
+- [ ] Implement task management
+- [ ] Implement collaboration features
+- [ ] Implement leaderboard and time tracking
+- [ ] Deploy application to Google App Engine

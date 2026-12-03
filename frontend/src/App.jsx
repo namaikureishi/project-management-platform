@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Auth from './pages/Auth'
 import './App.css'
+import CreateProject from './components/CreateProject'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -74,6 +75,12 @@ function App() {
       <button onClick={handleLogout}>Logout</button>
 
       {error && <p>{error}</p>}
+
+      <CreateProject
+        onCreated={project =>
+          setProjects(previous => [...previous, project])
+        }
+      />
 
       <h2>Projects</h2>
 

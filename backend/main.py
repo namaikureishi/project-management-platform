@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify, session
+from flask import Flask, jsonify, session, request
 from db import get_connection
 from routes.auth import auth
 app = Flask(__name__)
@@ -41,6 +41,59 @@ def get_projects():
             projects = cursor.fetchall()
 
         return jsonify(projects)
+
+    finally:
+        connection.close()
+@app.post("/api/projects")
+def create_project():
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return jsonify({"error": "Not authenticated"}), 401
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request"}), 400
+
+    name = data.get("project_name", "")
+    description = data.get("description", "")
+
+    if not isinstance(name, str) or not name.strip() or len(name) > 200:
+        return jsonify({"error": "Invalid project name"}), 400
+
+    if not isinstance(description, str):
+        return jsonify({"error": "Invalid description"}), 400
+
+    connection = get_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO Project (user_id, project_name, description)
+                VALUES (%s, %s, %s)
+            """, (user_id, name.strip(), description.strip()))
+
+            project_id = cursor.lastrowid
+
+            cursor.execute("""
+                INSERT INTO Belongs_to (user_id, project_id, role)
+                VALUES (%s, %s, 'Owner')
+                ON DUPLICATE KEY UPDATE role = 'Owner'
+            """, (user_id, project_id))
+
+        connection.commit()
+
+        return jsonify({
+            "project_id": project_id,
+            "project_name": name.strip(),
+            "description": description.strip(),
+            "role": "Owner"
+        }), 201
+
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         connection.close()

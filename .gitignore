@@ -14,3 +14,7 @@ dist/
 
 # macOS
 .DS_Store
+
+# Production frontend build
+backend/frontend_dist/
+

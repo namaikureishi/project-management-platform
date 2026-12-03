@@ -1,10 +1,21 @@
 import os
-from flask import Flask, jsonify, session, request
+from flask import Flask, jsonify, session, request, send_from_directory
 from db import get_connection
 from routes.auth import auth
+from config import get_secret, IS_CLOUD
+
+FRONTEND_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "frontend_dist"
+)
 app = Flask(__name__)
 
-app.secret_key = os.environ["SECRET_KEY"]
+app.secret_key = get_secret(
+    "SECRET_KEY",
+    "managementapp-flask-secret"
+)
+
+app.config["SESSION_COOKIE_SECURE"] = IS_CLOUD
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -182,3 +193,11 @@ def delete_project(project_id):
 
     finally:
         connection.close()
+@app.get("/")
+def serve_frontend():
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.get("/<path:filename>")
+def serve_frontend_files(filename):
+    return send_from_directory(FRONTEND_DIR, filename)

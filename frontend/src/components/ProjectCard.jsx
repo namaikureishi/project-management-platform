@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ProjectMembers from './ProjectMembers'
 
 export default function ProjectCard({
   project,
@@ -125,7 +126,10 @@ export default function ProjectCard({
           )}
         </>
       )}
-
+      <ProjectMembers
+        projectId={project.project_id}
+        role={project.role}
+      />
       {error && <p>{error}</p>}
     </div>
   )

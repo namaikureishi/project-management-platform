@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import TaskList from './TaskList'
-
+import ProjectMembers from './ProjectMembers'
 export default function ProjectCard({
   project,
   onUpdated,
@@ -133,7 +133,10 @@ export default function ProjectCard({
           {showTasks && <TaskList projectId={project.project_id} />}
         </>
       )}
-
+      <ProjectMembers
+        projectId={project.project_id}
+        role={project.role}
+      />
       {error && <p>{error}</p>}
     </div>
   )

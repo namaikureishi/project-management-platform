@@ -21,7 +21,8 @@ A full-stack project management application for managing projects, tasks, team c
 project-management-platform/
 ├── backend/
 │   ├── routes/
-│   │   └── auth.py
+│   │   ├── auth.py
+│   │   └── collaboration.py
 │   ├── frontend_dist/       # Generated production build
 │   ├── app.yaml
 │   ├── config.py
@@ -35,6 +36,7 @@ project-management-platform/
 │       ├── components/
 │       │   ├── CreateProject.jsx
 │       │   └── ProjectCard.jsx
+│       │   └── ProjectMembers.jsx
 │       ├── pages/
 │       │   └── Auth.jsx
 │       ├── App.jsx
@@ -190,6 +192,10 @@ The application supports:
 | POST | /api/projects | Create a project |
 | PATCH | /api/projects/:id | Update a project (owner only) |
 | DELETE | /api/projects/:id | Delete a project (owner only) |
+| GET | /api/projects/:id/members | Retrieve project members |
+| POST | /api/projects/:id/members | Add a member (owner only) |
+| PATCH | /api/projects/:id/members/:user_id | Update member role (owner only) |
+| DELETE | /api/projects/:id/members/:user_id | Remove a member (owner only) |
 
 ## Production Build
 
@@ -205,6 +211,35 @@ Flask serves the compiled React application from `backend/frontend_dist/`.
 To test the production frontend locally, start Flask and the Cloud SQL Auth Proxy, then visit http://localhost:5000.
 
 A separate Vite development server is not required when testing the production build.
+
+## Project Collaboration
+
+The application supports:
+
+- Adding registered users to projects by email
+- Viewing project members
+- Accessing shared projects
+- Updating member roles
+- Removing project members
+- Role-based authorization
+
+### Project Permissions
+
+| Permission | Owner | Manager | Member | Viewer |
+| --- | --- | --- | --- | --- |
+| View project | Yes | Yes | Yes | Yes |
+| View project members | Yes | Yes | Yes | Yes |
+| Edit project details | Yes | No | No | No |
+| Delete project | Yes | No | No | No |
+| Add members | Yes | No | No | No |
+| Remove members | Yes | No | No | No |
+| Change member roles | Yes | No | No | No |
+
+Project membership is maintained through the Belongs_to table.
+Backend authorization checks restrict membership management to
+project owners and prevent unauthorized role changes.
+
+Task-level permissions are being developed separately.
 
 ## Google Cloud Deployment
 
@@ -269,7 +304,9 @@ The `.gcloudignore` file controls which files are uploaded, excluding local envi
 
 https://project-management-app-516323.uk.r.appspot.com/
 
-The updated application deployment is currently in progress.
+The initial application has been deployed to Google App Engine.
+New collaboration features have been implemented and tested
+locally and are pending deployment.
 
 ## Current Progress
 
@@ -290,7 +327,12 @@ The updated application deployment is currently in progress.
 - [x] Verify production database connectivity locally
 - [X] Complete and verify App Engine deployment
 - [ ] Implement task and subtask management
-- [ ] Implement collaboration features
+- [x] Implement collaboration features
+- [x] Implement shared project access
+- [x] Implement adding and removing project members
+- [x] Implement project role management
+- [x] Implement React collaboration interface
+- [x] Test collaboration backend authorization
 - [ ] Implement leaderboard and time tracking
 - [ ] Improve user interface and styling
 - [ ] Define and document database-level security (developer vs. end-user access)

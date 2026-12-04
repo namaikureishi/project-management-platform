@@ -1,7 +1,8 @@
 import { useState } from 'react'
-
+import ResetPassword from './ResetPassword'
 export default function Auth({ onLogin }) {
   const [isRegister, setIsRegister] = useState(false)
+  const [isResetPassword, setIsResetPassword] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -53,7 +54,9 @@ export default function Auth({ onLogin }) {
       setLoading(false)
     }
   }
-
+  if (isResetPassword) {
+    return <ResetPassword onBack={() => setIsResetPassword(false)} />
+  }
   return (
     <main>
       <h1>Project Management Platform</h1>
@@ -104,6 +107,11 @@ export default function Auth({ onLogin }) {
             : isRegister ? 'Register' : 'Login'}
         </button>
       </form>
+            {!isRegister && (
+        <button onClick={() => setIsResetPassword(true)}>
+          Forgot Password?
+        </button>
+      )}
 
       <button onClick={() => {
         setIsRegister(!isRegister)

@@ -6,7 +6,8 @@ import ProjectProgress from './ProjectProgress'
 export default function ProjectCard({
   project,
   onUpdated,
-  onDeleted
+  onDeleted,
+  onView
 }) {
   const [editing, setEditing] = useState(false)
   const [showTasks, setShowTasks] = useState(false)
@@ -155,9 +156,15 @@ export default function ProjectCard({
             showTasks={showTasks}
           />
 
-          <button onClick={() => setShowTasks(previous => !previous)}>
-            {showTasks ? 'Hide tasks' : 'Show tasks'}
-          </button>
+          {onView ? (
+            <button onClick={() => onView(project.project_id)}>
+              View Project
+            </button>
+          ) : (
+            <button onClick={() => setShowTasks(previous => !previous)}>
+              {showTasks ? 'Hide tasks' : 'Show tasks'}
+            </button>
+          )}
 
           {project.role === 'Owner' && (
             <>
@@ -181,10 +188,13 @@ export default function ProjectCard({
         </>
       )}
 
-      <ProjectMembers
-        projectId={project.project_id}
-        role={project.role}
-      />
+      {!onView && (
+        <ProjectMembers
+          projectId={project.project_id}
+          role={project.role}
+        />
+      )}
+
 
       {error && <p>{error}</p>}
     </div>

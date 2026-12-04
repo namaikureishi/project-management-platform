@@ -144,26 +144,50 @@ export default function ProjectCard({
         </form>
       ) : (
         <>
-          <h3>{project.project_name}</h3>
-          <p>{project.description}</p>
+<div className="project-card-header">
+  <div>
+    <h3>{project.project_name}</h3>
 
-          <p>Start Date: {project.start_date || 'Not set'}</p>
-          <p>Due Date: {project.due_date || 'Not set'}</p>
+    <p className="project-description">
+      {project.description || 'No description'}
+    </p>
+  </div>
 
-          <p>Role: {project.role}</p>
+  <span className={`role-badge role-${project.role.toLowerCase()}`}>
+    {project.role}
+  </span>
+</div>
+
+<div className="project-dates">
+  <div className="date-box">
+    <span>Start</span>
+    <strong>{project.start_date || 'Not set'}</strong>
+  </div>
+
+  <div className="date-box">
+    <span>Due</span>
+    <strong>{project.due_date || 'Not set'}</strong>
+  </div>
+</div>
           <ProjectProgress
             projectId={project.project_id}
             showTasks={showTasks}
           />
 
           {onView ? (
-            <button onClick={() => onView(project.project_id)}>
-              View Project
-            </button>
+            <button
+            className="view-project-button"
+            onClick={() => onView(project.project_id)}
+          >
+            View Project
+          </button>
           ) : (
-            <button onClick={() => setShowTasks(previous => !previous)}>
-              {showTasks ? 'Hide tasks' : 'Show tasks'}
-            </button>
+          <button
+            className="primary-button"
+            onClick={() => setShowTasks(previous => !previous)}
+          >
+            {showTasks ? 'Hide tasks' : 'Show tasks'}
+          </button>
           )}
 
           {project.role === 'Owner' && (

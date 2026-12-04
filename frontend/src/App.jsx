@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import Auth from './pages/Auth'
 import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
@@ -11,6 +11,8 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedProjectId, setSelectedProjectId] = useState(null)
+
+  const createDialog = useRef(null)
 
   const selectedProject = projects.find(
     project => project.project_id === selectedProjectId
@@ -61,6 +63,7 @@ function App() {
 
   function handleProjectCreated(project) {
     setProjects(previous => [...previous, project])
+    createDialog.current?.close()
   }
 
   function handleProjectUpdated(updatedProject) {
@@ -86,7 +89,7 @@ function App() {
   }
 
   if (loading) {
-    return <p>Loading...</p>
+    return <p className="loading-screen">Loading...</p>
   }
 
   if (!user) {
@@ -102,49 +105,173 @@ function App() {
     )
   }
 
+  const initials = user.name
+    .trim()
+    .split(/\s+/)
+    .map(word => word[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+
   return (
-    <>
-      <header>
-        <h1>Project Management Platform</h1>
-        <h2>Welcome, {user.name}!</h2>
+    <div className="app-layout">
 
-        <button onClick={handleLogout}>Logout</button>
-      </header>
+      <aside className="sidebar">
+        <button
+          className="brand-logo"
+          title="Clearspace"
+          aria-label="Clearspace home"
+          onClick={() => setSelectedProjectId(null)}
+        >
+          C
+        </button>
 
-      {error && <p>{error}</p>}
+        <nav className="sidebar-nav">
+          <button
+            className="sidebar-button active"
+            title="Projects"
+            aria-label="Projects"
+            onClick={() => setSelectedProjectId(null)}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+          </button>
+        </nav>
 
-      {selectedProject ? (
-        <ProjectDetails
-          key={selectedProject.project_id}
-          project={selectedProject}
-          onUpdated={handleProjectUpdated}
-          onDeleted={handleProjectDeleted}
-          onBack={() => setSelectedProjectId(null)}
-        />
-      ) : (
-        <main>
-          <CreateProject
-            onCreated={handleProjectCreated}
-          />
+        <div className="sidebar-bottom">
+          <button
+            className="sidebar-button"
+            title="Logout"
+            aria-label="Logout"
+            onClick={handleLogout}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M10 17l5-5-5-5" />
+              <path d="M15 12H3" />
+              <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
+            </svg>
+          </button>
+        </div>
+      </aside>
 
-          <h2>Projects</h2>
+      <div className="app-workspace">
 
-          {projects.length === 0 && (
-            <p>No projects to display.</p>
-          )}
+        <header className="topbar">
+          <div className="topbar-user">
+            <span className="user-name">{user.name}</span>
+            <div className="user-avatar">{initials}</div>
+          </div>
+        </header>
 
-          {projects.map(project => (
-            <ProjectCard
-              key={project.project_id}
-              project={project}
+        {error && <p className="app-error">{error}</p>}
+
+        {selectedProject ? (
+          <div className="details-content">
+            <ProjectDetails
+              key={selectedProject.project_id}
+              project={selectedProject}
               onUpdated={handleProjectUpdated}
               onDeleted={handleProjectDeleted}
-              onView={setSelectedProjectId}
+              onBack={() => setSelectedProjectId(null)}
             />
-          ))}
-        </main>
-      )}
-    </>
+          </div>
+        ) : (
+          <main className="dashboard-content">
+
+            <div className="dashboard-heading">
+              <div>
+                <h1>Current Projects</h1>
+                <p>
+                  Track active projects, team assignments,
+                  and delivery timelines.
+                </p>
+              </div>
+
+              <button
+                className="primary-button"
+                onClick={() => createDialog.current.showModal()}
+              >
+                Create New
+              </button>
+            </div>
+
+            {projects.length === 0 && (
+              <div className="empty-state">
+                <h3>No projects yet</h3>
+                <p>Create a project to get started.</p>
+              </div>
+            )}
+
+            <div className="projects-grid">
+              {projects.map(project => (
+                <ProjectCard
+                  key={project.project_id}
+                  project={project}
+                  onUpdated={handleProjectUpdated}
+                  onDeleted={handleProjectDeleted}
+                  onView={setSelectedProjectId}
+                />
+              ))}
+            </div>
+
+            <dialog
+              ref={createDialog}
+              className="project-modal"
+              aria-labelledby="create-project-title"
+            >
+              <div className="modal-heading">
+                <h2 id="create-project-title">
+                  Create a New Project
+                </h2>
+
+                <button
+                  className="close-button"
+                  aria-label="Close dialog"
+                  onClick={() => createDialog.current.close()}
+                >
+                  ×
+                </button>
+              </div>
+
+              <CreateProject
+                onCreated={handleProjectCreated}
+              />
+
+              <div className="modal-footer">
+                <button
+                  className="secondary-button"
+                  onClick={() => createDialog.current.close()}
+                >
+                  Cancel
+                </button>
+              </div>
+            </dialog>
+
+          </main>
+        )}
+
+      </div>
+    </div>
   )
 }
 

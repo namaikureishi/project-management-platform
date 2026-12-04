@@ -1,0 +1,15 @@
+/*
+!/app.yaml
+!/requirements.txt
+!/main.py
+!/db.py
+!/config.py
+!/routes/
+!/frontend_dist/
+
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
+.DS_Store

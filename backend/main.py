@@ -4,6 +4,7 @@ from db import get_connection
 from routes.auth import auth
 from config import get_secret, IS_CLOUD
 from routes.collaboration import collaboration_bp
+from routes.tasks import tasks_bp
 FRONTEND_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "frontend_dist"
@@ -21,6 +22,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 app.register_blueprint(auth)
 app.register_blueprint(collaboration_bp)
+app.register_blueprint(tasks_bp)
 
 @app.get("/api/health")
 def health():

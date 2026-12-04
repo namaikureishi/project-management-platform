@@ -1,0 +1,687 @@
+from datetime import date, datetime
+from decimal import Decimal
+from functools import wraps
+
+from flask import Blueprint, jsonify, request, session
+
+from db import get_connection
+
+tasks_bp = Blueprint("tasks", __name__)
+
+STATUSES = ("To Do", "In Progress", "In Review", "Done")
+PRIORITIES = ("Low", "Medium", "High")
+MANAGE_ROLES = ("Owner", "Manager")
+WRITE_ROLES = ("Owner", "Manager", "Member")
+
+SORTS = {
+    "created_at": "t.created_at",
+    "title": "t.title",
+    "due_date": "t.due_date IS NULL, t.due_date",
+    "start_date": "t.start_date IS NULL, t.start_date",
+    "category": "t.category IS NULL, t.category",
+    "priority": (
+        "CASE t.priority WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 "
+        "WHEN 'Low' THEN 3 ELSE 4 END"
+    ),
+}
+
+class ApiError(Exception):
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
+@tasks_bp.errorhandler(ApiError)
+def handle_api_error(error):
+    return jsonify({"error": error.message}), error.status
+
+
+def db_route(fn):
+    """Require login, open a connection, commit on success, roll back on error.
+
+    The wrapped function receives (cursor, user_id, *url_args).
+    """
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        user_id = session.get("user_id")
+        if user_id is None:
+            raise ApiError("Not authenticated", 401)
+
+        connection = get_connection()
+        try:
+            with connection.cursor() as cursor:
+                result = fn(cursor, user_id, *args, **kwargs)
+            connection.commit()
+            return result
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    return wrapper
+
+
+def clean(row):
+    """Make a DB row JSON-friendly (ISO dates, floats instead of Decimals)."""
+    out = {}
+    for key, value in row.items():
+        if isinstance(value, (date, datetime)):
+            out[key] = value.isoformat()
+        elif isinstance(value, Decimal):
+            out[key] = float(value)
+        else:
+            out[key] = value
+    return out
+
+
+def clean_subtask(row):
+    row = clean(row)
+    row["is_completed"] = bool(row["is_completed"])
+    return row
+
+
+def get_json():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise ApiError("Invalid request")
+    return data
+
+
+# -------------------------------------------------------------- validation
+
+def clean_text(value, field, max_len, required=False):
+    if value is None:
+        if required:
+            raise ApiError(f"{field} is required")
+        return None
+    if not isinstance(value, str):
+        raise ApiError(f"{field} must be text")
+    value = value.strip()
+    if not value:
+        if required:
+            raise ApiError(f"{field} is required")
+        return None
+    if max_len and len(value) > max_len:
+        raise ApiError(f"{field} is too long (max {max_len} characters)")
+    return value
+
+
+def parse_date(value, field):
+    if value in (None, ""):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ApiError(f"{field} must be a date (YYYY-MM-DD)")
+
+
+def check_dates(start, due):
+    if start and due and due < start:
+        raise ApiError("due_date cannot be before start_date")
+
+
+def clean_labels(value):
+    if not isinstance(value, list):
+        raise ApiError("labels must be a list")
+    labels = []
+    for item in value:
+        label = clean_text(item, "label", 100)
+        # Column collation is case-insensitive, so dedupe the same way.
+        if label and label.lower() not in [l.lower() for l in labels]:
+            labels.append(label)
+    return labels
+
+
+def validate_task_fields(data, creating):
+    """Return {column: value} for the task columns present in the request."""
+    fields = {}
+
+    if creating or "title" in data:
+        fields["title"] = clean_text(data.get("title"), "title", 200, required=True)
+    if "description" in data:
+        fields["description"] = clean_text(data["description"], "description", None)
+    if "category" in data:
+        fields["category"] = clean_text(data["category"], "category", 50)
+    if "status" in data:
+        if data["status"] not in STATUSES:
+            raise ApiError("Invalid status")
+        fields["status"] = data["status"]
+    if "priority" in data:
+        priority = data["priority"] or None
+        if priority is not None and priority not in PRIORITIES:
+            raise ApiError("Invalid priority")
+        fields["priority"] = priority
+    if "start_date" in data:
+        fields["start_date"] = parse_date(data["start_date"], "start_date")
+    if "due_date" in data:
+        fields["due_date"] = parse_date(data["due_date"], "due_date")
+
+    return fields
+
+
+# ------------------------------------------------------------- permissions
+
+def get_role(cursor, user_id, project_id):
+    cursor.execute(
+        "SELECT role FROM Belongs_to WHERE user_id = %s AND project_id = %s",
+        (user_id, project_id),
+    )
+    row = cursor.fetchone()
+    return row["role"] if row else None
+
+
+def require_role(cursor, user_id, project_id, allowed=None):
+    role = get_role(cursor, user_id, project_id)
+    if role is None:
+        # 404 (not 403) so project ids can't be probed by non-members
+        raise ApiError("Project not found", 404)
+    if allowed and role not in allowed:
+        raise ApiError("You do not have permission to do that", 403)
+    return role
+
+
+def can_edit(task, role, user_id):
+    if role in MANAGE_ROLES:
+        return True
+    return role == "Member" and task["assignee_id"] == user_id
+
+
+def check_assignee(cursor, user_id, role, project_id, assignee_id):
+    if assignee_id is None:
+        return
+    if not isinstance(assignee_id, int) or isinstance(assignee_id, bool):
+        raise ApiError("Invalid assignee")
+    if role not in MANAGE_ROLES and assignee_id != user_id:
+        raise ApiError("Only owners and managers can assign tasks to others", 403)
+    target_role = get_role(cursor, assignee_id, project_id)
+    if target_role is None:
+        raise ApiError("Assignee must be a member of the project")
+    if target_role == "Viewer":
+        raise ApiError("Viewers cannot be assigned tasks")
+
+
+# ---------------------------------------------------------------- queries
+
+TASK_SELECT = """
+    SELECT t.*,
+           p.project_name,
+           a.user_id AS assignee_id,
+           u.name    AS assignee_name,
+           (SELECT COUNT(*) FROM Subtask s
+             WHERE s.task_id = t.task_id) AS subtask_total,
+           (SELECT COUNT(*) FROM Subtask s
+             WHERE s.task_id = t.task_id AND s.is_completed = TRUE) AS subtask_done
+    FROM Task t
+    JOIN Project p       ON p.project_id = t.project_id
+    LEFT JOIN Assigned_to a ON a.task_id = t.task_id
+    LEFT JOIN `User` u   ON u.user_id = a.user_id
+"""
+
+
+def get_task(cursor, task_id):
+    cursor.execute(TASK_SELECT + " WHERE t.task_id = %s", (task_id,))
+    return cursor.fetchone()
+
+
+def load_task(cursor, user_id, task_id):
+    task = get_task(cursor, task_id)
+    if task is None:
+        raise ApiError("Task not found", 404)
+    role = get_role(cursor, user_id, task["project_id"])
+    if role is None:
+        raise ApiError("Task not found", 404)
+    return task, role
+
+
+def load_editable_task(cursor, user_id, task_id):
+    task, role = load_task(cursor, user_id, task_id)
+    if not can_edit(task, role, user_id):
+        raise ApiError("You do not have permission to edit this task", 403)
+    return task
+
+
+def attach_labels(cursor, tasks):
+    if not tasks:
+        return
+    ids = [t["task_id"] for t in tasks]
+    # Only %s placeholders are interpolated here, never user input.
+    placeholders = ",".join(["%s"] * len(ids))
+    cursor.execute(
+        f"SELECT task_id, label FROM TaskLabels "
+        f"WHERE task_id IN ({placeholders}) ORDER BY label",
+        ids,
+    )
+    by_task = {}
+    for row in cursor.fetchall():
+        by_task.setdefault(row["task_id"], []).append(row["label"])
+    for task in tasks:
+        task["labels"] = by_task.get(task["task_id"], [])
+
+
+def full_task(cursor, user_id, task_id):
+    """Task + labels + subtasks + attachments + what the viewer may do."""
+    task, role = load_task(cursor, user_id, task_id)
+    result = clean(task)
+    attach_labels(cursor, [result])
+
+    cursor.execute(
+        "SELECT subtask_id, title, created_at, is_completed "
+        "FROM Subtask WHERE task_id = %s ORDER BY subtask_id",
+        (task_id,),
+    )
+    result["subtasks"] = [clean_subtask(r) for r in cursor.fetchall()]
+
+    cursor.execute(
+        "SELECT attachment_id, file_type, file_url, created_at "
+        "FROM Attachment WHERE task_id = %s ORDER BY attachment_id",
+        (task_id,),
+    )
+    result["attachments"] = [clean(r) for r in cursor.fetchall()]
+
+    result["permissions"] = {
+        "role": role,
+        "can_edit": can_edit(task, role, user_id),
+        "can_manage": role in MANAGE_ROLES,
+    }
+    return result
+
+
+def in_clause(column, values):
+    return f"{column} IN ({','.join(['%s'] * len(values))})", list(values)
+
+
+def filter_clauses(args, user_id):
+    """Build WHERE fragments + params from the query string.
+
+    Repeat a parameter to match any of several values, e.g.
+    ?status=To Do&status=In Progress&label=urgent&assignee=me
+    """
+    clauses, params = [], []
+
+    statuses = [v for v in args.getlist("status") if v]
+    if statuses:
+        if any(v not in STATUSES for v in statuses):
+            raise ApiError("Invalid status filter")
+        sql, vals = in_clause("t.status", statuses)
+        clauses.append(sql)
+        params += vals
+
+    priorities = [v for v in args.getlist("priority") if v]
+    if priorities:
+        if any(v not in PRIORITIES for v in priorities):
+            raise ApiError("Invalid priority filter")
+        sql, vals = in_clause("t.priority", priorities)
+        clauses.append(sql)
+        params += vals
+
+    categories = [v for v in args.getlist("category") if v]
+    if categories:
+        sql, vals = in_clause("t.category", categories)
+        clauses.append(sql)
+        params += vals
+
+    labels = [v for v in args.getlist("label") if v]
+    if labels:
+        sql, vals = in_clause("l.label", labels)
+        clauses.append(
+            "EXISTS (SELECT 1 FROM TaskLabels l "
+            f"WHERE l.task_id = t.task_id AND {sql})"
+        )
+        params += vals
+
+    assignees = [v for v in args.getlist("assignee") if v]
+    if assignees:
+        ids, include_none = [], False
+        for value in assignees:
+            if value == "none":
+                include_none = True
+            elif value == "me":
+                ids.append(user_id)
+            elif value.isdigit():
+                ids.append(int(value))
+            else:
+                raise ApiError("Invalid assignee filter")
+        parts = []
+        if ids:
+            sql, vals = in_clause("a.user_id", ids)
+            parts.append(sql)
+            params += vals
+        if include_none:
+            parts.append("a.user_id IS NULL")
+        clauses.append("(" + " OR ".join(parts) + ")")
+
+    for arg, op, column in (
+        ("due_after", ">=", "t.due_date"),
+        ("due_before", "<=", "t.due_date"),
+        ("start_after", ">=", "t.start_date"),
+        ("start_before", "<=", "t.start_date"),
+    ):
+        value = args.get(arg)
+        if value:
+            clauses.append(f"{column} {op} %s")
+            params.append(parse_date(value, arg))
+
+    search = (args.get("q") or "").strip()
+    if search:
+        like = f"%{search}%"
+        clauses.append("(t.title LIKE %s OR t.description LIKE %s)")
+        params += [like, like]
+
+    return clauses, params
+
+
+def query_tasks(cursor, user_id, base_clause, base_params, args):
+    clauses, params = filter_clauses(args, user_id)
+    where = " AND ".join([base_clause] + clauses)
+
+    sort_key = args.get("sort", "created_at")
+    if sort_key not in SORTS:
+        raise ApiError("Invalid sort")
+    direction = "DESC" if args.get("order", "asc").lower() == "desc" else "ASC"
+    order_by = f"{SORTS[sort_key]} {direction}, t.task_id"
+
+    cursor.execute(
+        f"{TASK_SELECT} WHERE {where} ORDER BY {order_by}",
+        list(base_params) + params,
+    )
+    tasks = [clean(row) for row in cursor.fetchall()]
+    attach_labels(cursor, tasks)
+    return tasks
+
+
+def set_assignee(cursor, task_id, assignee_id):
+    if assignee_id is None:
+        cursor.execute("DELETE FROM Assigned_to WHERE task_id = %s", (task_id,))
+    else:
+        cursor.execute(
+            "INSERT INTO Assigned_to (task_id, user_id) VALUES (%s, %s) "
+            "ON DUPLICATE KEY UPDATE user_id = %s",
+            (task_id, assignee_id, assignee_id),
+        )
+
+
+def set_labels(cursor, task_id, labels):
+    cursor.execute("DELETE FROM TaskLabels WHERE task_id = %s", (task_id,))
+    if labels:
+        cursor.executemany(
+            "INSERT INTO TaskLabels (task_id, label) VALUES (%s, %s)",
+            [(task_id, label) for label in labels],
+        )
+
+
+# ------------------------------------------------------------------ tasks
+
+@tasks_bp.get("/api/projects/<int:project_id>/tasks")
+@db_route
+def list_project_tasks(cursor, user_id, project_id):
+    """Kanban / project task list. Supports filters and sort (see above).
+
+    sort = created_at | title | due_date | start_date | category | priority
+    order = asc | desc
+    """
+    require_role(cursor, user_id, project_id)
+    return jsonify(
+        query_tasks(cursor, user_id, "t.project_id = %s", [project_id], request.args)
+    )
+
+
+@tasks_bp.get("/api/tasks/mine")
+@db_route
+def my_tasks(cursor, user_id):
+    """Tasks assigned to the logged-in user across all their projects."""
+    base = (
+        "a.user_id = %s AND t.project_id IN "
+        "(SELECT project_id FROM Belongs_to WHERE user_id = %s)"
+    )
+    return jsonify(query_tasks(cursor, user_id, base, [user_id, user_id], request.args))
+
+
+@tasks_bp.get("/api/tasks/<int:task_id>")
+@db_route
+def task_detail(cursor, user_id, task_id):
+    return jsonify(full_task(cursor, user_id, task_id))
+
+
+@tasks_bp.post("/api/projects/<int:project_id>/tasks")
+@db_route
+def create_task(cursor, user_id, project_id):
+    role = require_role(cursor, user_id, project_id, WRITE_ROLES)
+    data = get_json()
+
+    fields = validate_task_fields(data, creating=True)
+    check_dates(fields.get("start_date"), fields.get("due_date"))
+
+    assignee_id = data.get("assignee_id")
+    check_assignee(cursor, user_id, role, project_id, assignee_id)
+    labels = clean_labels(data["labels"]) if "labels" in data else []
+
+    status = fields.get("status", "To Do")
+    cursor.execute(
+        """
+        INSERT INTO Task (project_id, title, description, start_date, due_date,
+                          status, priority, category, completed_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s,
+                IF(%s = 'Done', CURRENT_TIMESTAMP, NULL))
+        """,
+        (
+            project_id,
+            fields["title"],
+            fields.get("description"),
+            fields.get("start_date"),
+            fields.get("due_date"),
+            status,
+            fields.get("priority"),
+            fields.get("category"),
+            status,
+        ),
+    )
+    task_id = cursor.lastrowid
+
+    if assignee_id is not None:
+        set_assignee(cursor, task_id, assignee_id)
+    set_labels(cursor, task_id, labels)
+
+    return jsonify(full_task(cursor, user_id, task_id)), 201
+
+
+@tasks_bp.patch("/api/tasks/<int:task_id>")
+@db_route
+def update_task(cursor, user_id, task_id):
+    """Partial update: send only the fields that changed.
+
+    Accepts: title, description, category, status, priority, start_date,
+    due_date, assignee_id (null to unassign), labels (replaces the list).
+    """
+    task, role = load_task(cursor, user_id, task_id)
+    if not can_edit(task, role, user_id):
+        raise ApiError("You do not have permission to edit this task", 403)
+
+    data = get_json()
+    fields = validate_task_fields(data, creating=False)
+    check_dates(
+        fields.get("start_date", task["start_date"]),
+        fields.get("due_date", task["due_date"]),
+    )
+
+    if "assignee_id" in data:
+        check_assignee(cursor, user_id, role, task["project_id"], data["assignee_id"])
+    labels = clean_labels(data["labels"]) if "labels" in data else None
+
+    if not fields and "assignee_id" not in data and labels is None:
+        raise ApiError("Nothing to update")
+
+    # Column names come from validate_task_fields (fixed set), not the client.
+    sets = [f"{column} = %s" for column in fields]
+    params = list(fields.values())
+
+    if "status" in fields:
+        if fields["status"] == "Done" and task["status"] != "Done":
+            sets.append("completed_at = CURRENT_TIMESTAMP")
+        elif fields["status"] != "Done" and task["status"] == "Done":
+            sets.append("completed_at = NULL")
+
+    if sets:
+        cursor.execute(
+            f"UPDATE Task SET {', '.join(sets)} WHERE task_id = %s",
+            params + [task_id],
+        )
+    if "assignee_id" in data:
+        set_assignee(cursor, task_id, data["assignee_id"])
+    if labels is not None:
+        set_labels(cursor, task_id, labels)
+
+    return jsonify(full_task(cursor, user_id, task_id))
+
+
+@tasks_bp.delete("/api/tasks/<int:task_id>")
+@db_route
+def delete_task(cursor, user_id, task_id):
+    task, role = load_task(cursor, user_id, task_id)
+    if role not in MANAGE_ROLES:
+        raise ApiError("Only owners and managers can delete tasks", 403)
+    cursor.execute("DELETE FROM Task WHERE task_id = %s", (task_id,))
+    return jsonify({"message": "Task deleted"})
+
+
+# --------------------------------------------------------------- subtasks
+
+def get_subtask(cursor, task_id, subtask_id):
+    cursor.execute(
+        "SELECT subtask_id, task_id, title, created_at, is_completed "
+        "FROM Subtask WHERE task_id = %s AND subtask_id = %s",
+        (task_id, subtask_id),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise ApiError("Subtask not found", 404)
+    return clean_subtask(row)
+
+
+@tasks_bp.post("/api/tasks/<int:task_id>/subtasks")
+@db_route
+def create_subtask(cursor, user_id, task_id):
+    load_editable_task(cursor, user_id, task_id)
+    title = clean_text(get_json().get("title"), "title", 200, required=True)
+    # subtask_id is AUTO_INCREMENT; lastrowid returns the generated value.
+    cursor.execute(
+        "INSERT INTO Subtask (task_id, title) VALUES (%s, %s)", (task_id, title)
+    )
+    return jsonify(get_subtask(cursor, task_id, cursor.lastrowid)), 201
+
+
+@tasks_bp.patch("/api/tasks/<int:task_id>/subtasks/<int:subtask_id>")
+@db_route
+def update_subtask(cursor, user_id, task_id, subtask_id):
+    load_editable_task(cursor, user_id, task_id)
+    get_subtask(cursor, task_id, subtask_id)  # 404 if missing
+    data = get_json()
+
+    sets, params = [], []
+    if "title" in data:
+        sets.append("title = %s")
+        params.append(clean_text(data["title"], "title", 200, required=True))
+    if "is_completed" in data:
+        if not isinstance(data["is_completed"], bool):
+            raise ApiError("is_completed must be true or false")
+        sets.append("is_completed = %s")
+        params.append(data["is_completed"])
+    if not sets:
+        raise ApiError("Nothing to update")
+
+    cursor.execute(
+        f"UPDATE Subtask SET {', '.join(sets)} "
+        "WHERE task_id = %s AND subtask_id = %s",
+        params + [task_id, subtask_id],
+    )
+    return jsonify(get_subtask(cursor, task_id, subtask_id))
+
+
+@tasks_bp.delete("/api/tasks/<int:task_id>/subtasks/<int:subtask_id>")
+@db_route
+def delete_subtask(cursor, user_id, task_id, subtask_id):
+    load_editable_task(cursor, user_id, task_id)
+    get_subtask(cursor, task_id, subtask_id)  # 404 if missing
+    cursor.execute(
+        "DELETE FROM Subtask WHERE task_id = %s AND subtask_id = %s",
+        (task_id, subtask_id),
+    )
+    return jsonify({"message": "Subtask deleted"})
+
+
+# ------------------------------------------------- options + leaderboard
+
+@tasks_bp.get("/api/projects/<int:project_id>/task-options")
+@db_route
+def task_options(cursor, user_id, project_id):
+    """Values for dropdowns/filter chips, so the UI never hardcodes them."""
+    require_role(cursor, user_id, project_id)
+
+    cursor.execute(
+        "SELECT DISTINCT l.label FROM TaskLabels l "
+        "JOIN Task t ON t.task_id = l.task_id "
+        "WHERE t.project_id = %s ORDER BY l.label",
+        (project_id,),
+    )
+    labels = [row["label"] for row in cursor.fetchall()]
+
+    cursor.execute(
+        "SELECT DISTINCT category FROM Task "
+        "WHERE project_id = %s AND category IS NOT NULL ORDER BY category",
+        (project_id,),
+    )
+    categories = [row["category"] for row in cursor.fetchall()]
+
+    return jsonify({
+        "statuses": list(STATUSES),
+        "priorities": list(PRIORITIES),
+        "labels": labels,
+        "categories": categories,
+    })
+
+
+@tasks_bp.get("/api/projects/<int:project_id>/leaderboard")
+@db_route
+def leaderboard(cursor, user_id, project_id):
+    """Members ranked by performance = completed_tasks * 10 + avg_early_days * 2
+
+    avg_early_days: average days between completion and due date
+    (positive = early, negative = late). Same formula as the Is_on data.
+    """
+    require_role(cursor, user_id, project_id)
+
+    cursor.execute(
+        """
+        SELECT u.user_id, u.name,
+               COUNT(t.task_id) AS completed_tasks,
+               COALESCE(AVG(DATEDIFF(t.due_date, DATE(t.completed_at))), 0)
+                   AS avg_early_days
+        FROM Belongs_to b
+        JOIN `User` u ON u.user_id = b.user_id
+        LEFT JOIN Assigned_to a ON a.user_id = u.user_id
+        LEFT JOIN Task t ON t.task_id = a.task_id
+                        AND t.project_id = b.project_id
+                        AND t.status = 'Done'
+        WHERE b.project_id = %s
+        GROUP BY u.user_id, u.name
+        """,
+        (project_id,),
+    )
+    rows = [clean(row) for row in cursor.fetchall()]
+
+    for row in rows:
+        row["avg_early_days"] = round(row["avg_early_days"], 2)
+        row["performance"] = round(
+            row["completed_tasks"] * 10 + row["avg_early_days"] * 2, 2
+        )
+
+    rows.sort(key=lambda r: (-r["performance"], r["name"]))
+
+    rank, previous = 0, None
+    for position, row in enumerate(rows, start=1):
+        if row["performance"] != previous:
+            rank, previous = position, row["performance"]
+        row["rank"] = rank
+
+    return jsonify(rows)

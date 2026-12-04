@@ -3,7 +3,7 @@ from flask import Flask, jsonify, session, request, send_from_directory
 from db import get_connection
 from routes.auth import auth
 from config import get_secret, IS_CLOUD
-
+from routes.collaboration import collaboration_bp
 FRONTEND_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "frontend_dist"
@@ -20,7 +20,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 app.register_blueprint(auth)
-
+app.register_blueprint(collaboration_bp)
 
 @app.get("/api/health")
 def health():

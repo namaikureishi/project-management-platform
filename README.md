@@ -293,3 +293,8 @@ The updated application deployment is currently in progress.
 - [ ] Implement collaboration features
 - [ ] Implement leaderboard and time tracking
 - [ ] Improve user interface and styling
+- [ ] Define and document database-level security (developer vs. end-user access)
+- [ ] Write and run GRANT/REVOKE statements to restrict privileges (e.g., limited app account vs. individual developer accounts)
+- [ ] Verify the app's production MySQL account has only the permissions it needs
+- [ ] Document application-level security with code snippets (password hashing, session auth, owner-only edit/delete checks, parameterized queries, Secret Manager)
+- [ ] Write up advanced SQL commands and explain which app features use them

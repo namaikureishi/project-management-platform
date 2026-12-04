@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
 import Auth from './pages/Auth'
 import NewPassword from './pages/NewPassword'
-import './App.css'
+import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
 import ProjectCard from './components/ProjectCard'
+import './App.css'
 
 function App() {
   const [user, setUser] = useState(null)
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [selectedProjectId, setSelectedProjectId] = useState(null)
+
+  const selectedProject = projects.find(
+    project => project.project_id === selectedProjectId
+  )
   const resetToken = new URLSearchParams(window.location.search).get('token')
   
 
@@ -49,10 +55,37 @@ function App() {
 
       setUser(null)
       setProjects([])
+      setSelectedProjectId(null)
       setError('')
     } catch {
       setError('Unable to log out')
     }
+  }
+
+  function handleProjectCreated(project) {
+    setProjects(previous => [...previous, project])
+  }
+
+  function handleProjectUpdated(updatedProject) {
+    setProjects(previous =>
+      previous.map(project =>
+        project.project_id === updatedProject.project_id
+          ? updatedProject
+          : project
+      )
+    )
+  }
+
+  function handleProjectDeleted(projectId) {
+    setProjects(previous =>
+      previous.filter(project =>
+        project.project_id !== projectId
+      )
+    )
+
+    setSelectedProjectId(previous =>
+      previous === projectId ? null : previous
+    )
   }
   if (resetToken) {
   return (
@@ -70,6 +103,7 @@ function App() {
     return (
       <>
         {error && <p>{error}</p>}
+
         <Auth onLogin={user => {
           setError('')
           setUser(user)
@@ -79,45 +113,48 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>Project Management Platform</h1>
-      <h2>Welcome, {user.name}!</h2>
+    <>
+      <header>
+        <h1>Project Management Platform</h1>
+        <h2>Welcome, {user.name}!</h2>
 
-      <button onClick={handleLogout}>Logout</button>
+        <button onClick={handleLogout}>Logout</button>
+      </header>
 
       {error && <p>{error}</p>}
 
-      <CreateProject
-        onCreated={project =>
-          setProjects(previous => [...previous, project])
-        }
-      />
-
-      <h2>Projects</h2>
-
-      {projects.length === 0 && <p>No projects to display.</p>}
-
-      {projects.map(project => (
-        <ProjectCard
-          key={project.project_id}
-          project={project}
-          onUpdated={updatedProject =>
-            setProjects(previous =>
-              previous.map(p =>
-                p.project_id === updatedProject.project_id
-                  ? updatedProject
-                  : p
-              )
-            )
-          }
-          onDeleted={projectId =>
-            setProjects(previous =>
-              previous.filter(p => p.project_id !== projectId)
-            )
-          }
+      {selectedProject ? (
+        <ProjectDetails
+          key={selectedProject.project_id}
+          project={selectedProject}
+          onUpdated={handleProjectUpdated}
+          onDeleted={handleProjectDeleted}
+          onBack={() => setSelectedProjectId(null)}
         />
-      ))}
-    </main>
+      ) : (
+        <main>
+          <CreateProject
+            onCreated={handleProjectCreated}
+          />
+
+          <h2>Projects</h2>
+
+          {projects.length === 0 && (
+            <p>No projects to display.</p>
+          )}
+
+          {projects.map(project => (
+            <ProjectCard
+              key={project.project_id}
+              project={project}
+              onUpdated={handleProjectUpdated}
+              onDeleted={handleProjectDeleted}
+              onView={setSelectedProjectId}
+            />
+          ))}
+        </main>
+      )}
+    </>
   )
 }
 

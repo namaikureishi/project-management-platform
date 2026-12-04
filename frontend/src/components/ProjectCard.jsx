@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import TaskList from './TaskList'
-import ProjectMembers from './ProjectMembers'
 import ProjectProgress from './ProjectProgress'
 
 export default function ProjectCard({
@@ -10,7 +9,7 @@ export default function ProjectCard({
   onView
 }) {
   const [editing, setEditing] = useState(false)
-  const [showTasks, setShowTasks] = useState(false)
+  const [showTasks, setShowTasks] = useState(!onView)
   const [name, setName] = useState(project.project_name)
   const [description, setDescription] = useState(project.description || '')
   const [startDate, setStartDate] = useState(project.start_date || '')
@@ -212,12 +211,6 @@ export default function ProjectCard({
         </>
       )}
 
-      {!onView && (
-        <ProjectMembers
-          projectId={project.project_id}
-          role={project.role}
-        />
-      )}
 
 
       {error && <p>{error}</p>}

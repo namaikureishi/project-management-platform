@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 
-export default function ProjectProgress({ projectId, showTasks }) {
+export default function ProjectProgress({
+  projectId,
+  showTasks,
+  compact = false,
+  onProgress
+}) {
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
@@ -21,15 +26,17 @@ export default function ProjectProgress({ projectId, showTasks }) {
       .then(data => {
         setProgress(data)
         setError('')
+        onProgress?.(data)
       })
       .catch(error => {
         if (error.name !== 'AbortError') {
           setError(error.message)
+          onProgress?.(null)
         }
       })
 
     return () => controller.abort()
-  }, [projectId, showTasks, refreshKey])
+  }, [projectId, showTasks, refreshKey, onProgress])
 
   if (error) {
     return (
@@ -44,6 +51,29 @@ export default function ProjectProgress({ projectId, showTasks }) {
 
   if (!progress) {
     return <p>Loading project progress...</p>
+  }
+
+  if (compact) {
+    return (
+      <section className="compact-progress">
+
+        <div className="progress-heading">
+          <span>Progress</span>
+          <strong>{progress.progress}%</strong>
+        </div>
+
+        <progress
+          value={progress.progress}
+          max="100"
+          aria-label="Project completion"
+        />
+
+        <p className="progress-summary">
+          {progress.completed_tasks} of {progress.total_tasks} tasks completed
+        </p>
+
+      </section>
+    )
   }
 
   return (
@@ -64,7 +94,10 @@ export default function ProjectProgress({ projectId, showTasks }) {
 
       <p>{progress.remaining_tasks} tasks remaining</p>
 
-      <button onClick={() => setRefreshKey(previous => previous + 1)}>
+      <button
+        className="refresh-progress-button"
+        onClick={() => setRefreshKey(previous => previous + 1)}
+      >
         Refresh Progress
       </button>
     </section>

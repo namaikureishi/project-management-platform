@@ -6,9 +6,33 @@ function ProjectMembers({ projectId, role }) {
   const [newRole, setNewRole] = useState('Member')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('All roles')
 
   const isOwner = role === 'Owner'
   const endpoint = `/api/projects/${projectId}/members`
+
+  const filteredMembers = members.filter(member => {
+    const query = search.trim().toLowerCase()
+
+    const matchesSearch =
+      member.name.toLowerCase().includes(query) ||
+      member.email.toLowerCase().includes(query)
+
+    const matchesRole =
+      roleFilter === 'All roles' || member.role === roleFilter
+
+    return matchesSearch && matchesRole
+  })
+
+  const avatarColors = [
+    '#211b38',
+    '#8064f5',
+    '#28b67a',
+    '#3b82f6',
+    '#374151',
+    '#e98a45'
+  ]
 
   useEffect(() => {
     fetch(endpoint)
@@ -118,68 +142,199 @@ function ProjectMembers({ projectId, role }) {
   }
 
   return (
-    <section>
-      <h3>Project Members</h3>
+    <section className="members-section">
 
-      {error && <p>{error}</p>}
+      <div className="members-heading">
+        <h2>View Members</h2>
+        <p>Manage access and roles for everyone in this project.</p>
+      </div>
 
-      {members.map(member => (
-        <div key={member.user_id}>
-          <p>{member.name} — {member.email}</p>
+      <div className="members-toolbar">
+        <input
+          className="member-search"
+          type="search"
+          aria-label="Search members"
+          placeholder="Search members..."
+          value={search}
+          onChange={event => setSearch(event.target.value)}
+        />
 
-          {isOwner && member.role !== 'Owner' ? (
-            <>
-              <select
-                value={member.role}
-                disabled={busy}
-                onChange={event =>
-                  updateRole(member.user_id, event.target.value)
-                }
-              >
-                <option value="Manager">Manager</option>
-                <option value="Member">Member</option>
-                <option value="Viewer">Viewer</option>
-              </select>
+        <select
+          className="role-filter"
+          aria-label="Filter by role"
+          value={roleFilter}
+          onChange={event => setRoleFilter(event.target.value)}
+        >
+          <option>All roles</option>
+          <option>Owner</option>
+          <option>Manager</option>
+          <option>Member</option>
+          <option>Viewer</option>
+        </select>
+      </div>
 
-              <button
-                disabled={busy}
-                onClick={() => removeMember(member.user_id)}
-              >
-                Remove
-              </button>
-            </>
-          ) : (
-            <p>Role: {member.role}</p>
-          )}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="members-list">
+
+        <div className="members-list-header">
+          <span>PROJECT MEMBERS · {members.length}</span>
+          <span>ROLE</span>
+          <span></span>
         </div>
-      ))}
+
+        {filteredMembers.length === 0 && (
+          <p className="members-empty">
+            No matching members.
+          </p>
+        )}
+
+        {filteredMembers.map(member => {
+          const initials = member.name
+            .trim()
+            .split(/\s+/)
+            .map(word => word[0])
+            .slice(0, 2)
+            .join('')
+            .toUpperCase()
+
+          return (
+            <div
+              className="member-row"
+              key={member.user_id}
+            >
+              <div className="member-identity">
+
+                <div
+                  className="member-avatar"
+                  style={{
+                    backgroundColor:
+                      avatarColors[
+                        member.user_id % avatarColors.length
+                      ]
+                  }}
+                >
+                  {initials}
+                </div>
+
+                <div className="member-info">
+                  <span className="member-name">
+                    {member.name}
+                  </span>
+
+                  <span className="member-email">
+                    {member.email}
+                  </span>
+                </div>
+
+              </div>
+
+              <span
+                className={`role-badge role-${member.role.toLowerCase()}`}
+              >
+                {member.role}
+              </span>
+
+              <div className="member-actions">
+                {isOwner && member.role !== 'Owner' && (
+                  <details className="member-menu">
+                    <summary
+                      aria-label={`Manage ${member.name}`}
+                    >
+                      ⋯
+                    </summary>
+
+                    <div className="member-menu-content">
+                      <label>
+                        Edit Role
+
+                        <select
+                          value={member.role}
+                          disabled={busy}
+                          onChange={event =>
+                            updateRole(
+                              member.user_id,
+                              event.target.value
+                            )
+                          }
+                        >
+                          <option value="Manager">
+                            Manager
+                          </option>
+                          <option value="Member">
+                            Member
+                          </option>
+                          <option value="Viewer">
+                            Viewer
+                          </option>
+                        </select>
+                      </label>
+
+                      <button
+                        type="button"
+                        className="remove-member-button"
+                        disabled={busy}
+                        onClick={() =>
+                          removeMember(member.user_id)
+                        }
+                      >
+                        Remove Member
+                      </button>
+                    </div>
+
+                  </details>
+                )}
+              </div>
+
+            </div>
+          )
+        })}
+      </div>
 
       {isOwner && (
-        <form onSubmit={addMember}>
-          <h4>Add Member</h4>
+        <form
+          className="add-member-form"
+          onSubmit={addMember}
+        >
+          <h3>Add Member</h3>
 
-          <input
-            type="email"
-            placeholder="Enter user's email"
-            value={email}
-            onChange={event => setEmail(event.target.value)}
-            required
-          />
+          <div className="add-member-fields">
+            <input
+              type="email"
+              aria-label="Member email"
+              placeholder="Enter user's email"
+              value={email}
+              onChange={event => setEmail(event.target.value)}
+              required
+              disabled={busy}
+            />
 
-          <select
-            value={newRole}
-            onChange={event => setNewRole(event.target.value)}
-          >
-            <option value="Manager">Manager</option>
-            <option value="Member">Member</option>
-            <option value="Viewer">Viewer</option>
-          </select>
+            <select
+              aria-label="New member role"
+              value={newRole}
+              disabled={busy}
+              onChange={event => setNewRole(event.target.value)}
+            >
+              <option value="Manager">Manager</option>
+              <option value="Member">Member</option>
+              <option value="Viewer">Viewer</option>
+            </select>
 
-          <button type="submit" disabled={busy}>
-            Add Member
-          </button>
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={busy}
+            >
+              Add Member
+            </button>
+          </div>
         </form>
       )}
+
     </section>
   )
 }

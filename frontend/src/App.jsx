@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import Auth from './pages/Auth'
 import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
-import ProjectCard from './components/ProjectCard'
+import ProjectDashboardCard from './components/ProjectDashboardCard'
 import './App.css'
 
 function App() {
@@ -224,13 +224,11 @@ function App() {
 
             <div className="projects-grid">
               {projects.map(project => (
-                <ProjectCard
-                  key={project.project_id}
-                  project={project}
-                  onUpdated={handleProjectUpdated}
-                  onDeleted={handleProjectDeleted}
-                  onView={setSelectedProjectId}
-                />
+                <ProjectDashboardCard
+                key={project.project_id}
+                project={project}
+                onView={setSelectedProjectId}
+              />
               ))}
             </div>
 

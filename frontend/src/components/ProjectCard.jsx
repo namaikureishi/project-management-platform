@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TaskList from './TaskList'
 
 export default function ProjectCard({
   project,
@@ -6,6 +7,7 @@ export default function ProjectCard({
   onDeleted
 }) {
   const [editing, setEditing] = useState(false)
+  const [showTasks, setShowTasks] = useState(false)
   const [name, setName] = useState(project.project_name)
   const [description, setDescription] = useState(project.description || '')
   const [error, setError] = useState('')
@@ -108,6 +110,10 @@ export default function ProjectCard({
           <p>{project.description}</p>
           <p>Role: {project.role}</p>
 
+          <button onClick={() => setShowTasks(previous => !previous)}>
+            {showTasks ? 'Hide tasks' : 'Show tasks'}
+          </button>
+
           {project.role === 'Owner' && (
             <>
               <button onClick={() => {
@@ -123,6 +129,8 @@ export default function ProjectCard({
               </button>
             </>
           )}
+
+          {showTasks && <TaskList projectId={project.project_id} />}
         </>
       )}
 

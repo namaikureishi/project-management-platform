@@ -18,3 +18,4 @@ dist/
 # Production frontend build
 backend/frontend_dist/
 
+.vscode/

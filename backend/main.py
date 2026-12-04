@@ -289,7 +289,50 @@ def delete_project(project_id):
 
     finally:
         connection.close()
+@app.get("/api/projects/<int:project_id>/progress")
+def get_project_progress(project_id):
+    user_id = session.get("user_id")
 
+    if not user_id:
+        return jsonify({"error": "Not authenticated"}), 401
+
+    connection = get_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT
+                    COUNT(t.task_id) AS total_tasks,
+                    COUNT(
+                        CASE WHEN t.status = 'Done' THEN 1 END
+                    ) AS completed_tasks
+                FROM Belongs_to b
+                LEFT JOIN Task t
+                    ON b.project_id = t.project_id
+                WHERE b.project_id = %s
+                    AND b.user_id = %s
+                GROUP BY b.project_id
+            """, (project_id, user_id))
+
+            result = cursor.fetchone()
+
+            if not result:
+                return jsonify({"error": "Access denied"}), 403
+
+            total = result["total_tasks"]
+            completed = result["completed_tasks"]
+
+            progress = round(completed / total * 100) if total else 0
+
+            return jsonify({
+                "total_tasks": total,
+                "completed_tasks": completed,
+                "remaining_tasks": total - completed,
+                "progress": progress
+            })
+
+    finally:
+        connection.close()
 
 @app.get("/")
 def serve_frontend():

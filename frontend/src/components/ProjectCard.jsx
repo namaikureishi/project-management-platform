@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import TaskList from './TaskList'
 import ProjectMembers from './ProjectMembers'
+import ProjectProgress from './ProjectProgress'
 
 export default function ProjectCard({
   project,
@@ -149,6 +150,10 @@ export default function ProjectCard({
           <p>Due Date: {project.due_date || 'Not set'}</p>
 
           <p>Role: {project.role}</p>
+          <ProjectProgress
+            projectId={project.project_id}
+            showTasks={showTasks}
+          />
 
           <button onClick={() => setShowTasks(previous => !previous)}>
             {showTasks ? 'Hide tasks' : 'Show tasks'}

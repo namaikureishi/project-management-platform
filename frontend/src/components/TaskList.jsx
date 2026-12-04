@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SubtaskList from './SubtaskList'
 
 const STATUSES = ['To Do', 'In Progress', 'In Review', 'Done']
 
@@ -6,6 +7,7 @@ function TaskList({ projectId }) {
   const [tasks, setTasks] = useState([])
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
+  const [openTaskId, setOpenTaskId] = useState(null)
 
   useEffect(() => {
     fetch(`/api/projects/${projectId}/tasks`)
@@ -100,6 +102,30 @@ function TaskList({ projectId }) {
               ))}
             </select>{' '}
             <button onClick={() => handleDelete(task.task_id)}>Delete</button>
+            <button onClick={() =>
+            setOpenTaskId(openTaskId === task.task_id ? null : task.task_id)
+            }>
+            Subtasks ({task.subtask_done}/{task.subtask_total})
+            </button>
+
+            {openTaskId === task.task_id && (
+            <SubtaskList
+                taskId={task.task_id}
+                onChange={list =>
+                setTasks(previous =>
+                    previous.map(t =>
+                    t.task_id === task.task_id
+                        ? {
+                            ...t,
+                            subtask_total: list.length,
+                            subtask_done: list.filter(s => s.is_completed).length
+                        }
+                        : t
+                    )
+                )
+                }
+            />
+            )}
           </li>
         ))}
       </ul>

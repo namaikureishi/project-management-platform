@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import TaskList from './TaskList'
 import ProjectMembers from './ProjectMembers'
+
 export default function ProjectCard({
   project,
   onUpdated,
@@ -10,12 +11,20 @@ export default function ProjectCard({
   const [showTasks, setShowTasks] = useState(false)
   const [name, setName] = useState(project.project_name)
   const [description, setDescription] = useState(project.description || '')
+  const [startDate, setStartDate] = useState(project.start_date || '')
+  const [dueDate, setDueDate] = useState(project.due_date || '')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function handleUpdate(e) {
     e.preventDefault()
     setError('')
+
+    if (startDate && dueDate && dueDate < startDate) {
+      setError('Due date cannot be earlier than start date')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -28,7 +37,9 @@ export default function ProjectCard({
           },
           body: JSON.stringify({
             project_name: name,
-            description
+            description,
+            start_date: startDate || null,
+            due_date: dueDate || null
           })
         }
       )
@@ -94,7 +105,32 @@ export default function ProjectCard({
             onChange={e => setDescription(e.target.value)}
           />
 
-          <button type="submit" disabled={loading}>Save</button>
+          <div>
+            <label>
+              Start Date
+              <input
+                type="date"
+                value={startDate}
+                onChange={e => setStartDate(e.target.value)}
+              />
+            </label>
+          </div>
+
+          <div>
+            <label>
+              Due Date
+              <input
+                type="date"
+                value={dueDate}
+                min={startDate || undefined}
+                onChange={e => setDueDate(e.target.value)}
+              />
+            </label>
+          </div>
+
+          <button type="submit" disabled={loading}>
+            Save
+          </button>
 
           <button
             type="button"
@@ -108,6 +144,10 @@ export default function ProjectCard({
         <>
           <h3>{project.project_name}</h3>
           <p>{project.description}</p>
+
+          <p>Start Date: {project.start_date || 'Not set'}</p>
+          <p>Due Date: {project.due_date || 'Not set'}</p>
+
           <p>Role: {project.role}</p>
 
           <button onClick={() => setShowTasks(previous => !previous)}>
@@ -119,6 +159,8 @@ export default function ProjectCard({
               <button onClick={() => {
                 setName(project.project_name)
                 setDescription(project.description || '')
+                setStartDate(project.start_date || '')
+                setDueDate(project.due_date || '')
                 setEditing(true)
               }}>
                 Edit
@@ -133,10 +175,12 @@ export default function ProjectCard({
           {showTasks && <TaskList projectId={project.project_id} />}
         </>
       )}
+
       <ProjectMembers
         projectId={project.project_id}
         role={project.role}
       />
+
       {error && <p>{error}</p>}
     </div>
   )

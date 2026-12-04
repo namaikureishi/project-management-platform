@@ -3,12 +3,22 @@ import { useState } from 'react'
 export default function CreateProject({ onCreated }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [dueDate, setDueDate] = useState('')
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState('Member')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+
+    if (startDate && dueDate && dueDate < startDate) {
+      setError('Due date cannot be earlier than start date')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -19,56 +29,119 @@ export default function CreateProject({ onCreated }) {
         },
         body: JSON.stringify({
           project_name: name,
-          description
+          description,
+          start_date: startDate || null,
+          due_date: dueDate || null,
+          invite_email: inviteEmail,
+          invite_role: inviteRole
         })
       })
 
       const data = await response.json()
 
       if (!response.ok) {
-        setError(data.error || 'Unable to create project')
-        return
+        throw new Error(data.error || 'Unable to create project')
       }
 
       onCreated(data)
+
       setName('')
       setDescription('')
-    } catch {
-      setError('Unable to connect to server')
+      setStartDate('')
+      setDueDate('')
+      setInviteEmail('')
+      setInviteRole('Member')
+    } catch (error) {
+      setError(error.message)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <section>
       <h2>Create Project</h2>
 
-      <div>
-        <label htmlFor="project-name">Project Name</label>
-        <input
-          id="project-name"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          required
-          maxLength={200}
-        />
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div>
+          <label>
+            Project Name
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              required
+              maxLength={200}
+            />
+          </label>
+        </div>
 
-      <div>
-        <label htmlFor="project-description">Description</label>
-        <textarea
-          id="project-description"
-          value={description}
-          onChange={e => setDescription(e.target.value)}
-        />
-      </div>
+        <div>
+          <label>
+            Description
+            <textarea
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+            />
+          </label>
+        </div>
 
-      {error && <p>{error}</p>}
+        <div>
+          <label>
+            Start Date
+            <input
+              type="date"
+              value={startDate}
+              onChange={e => setStartDate(e.target.value)}
+            />
+          </label>
+        </div>
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Creating...' : 'Create Project'}
-      </button>
-    </form>
+        <div>
+          <label>
+            Due Date
+            <input
+              type="date"
+              value={dueDate}
+              min={startDate || undefined}
+              onChange={e => setDueDate(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <h3>Invite a Member (Optional)</h3>
+
+        <div>
+          <label>
+            Member Email
+            <input
+              type="email"
+              placeholder="Enter member's email"
+              value={inviteEmail}
+              onChange={e => setInviteEmail(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <div>
+          <label>
+            Role
+            <select
+              value={inviteRole}
+              onChange={e => setInviteRole(e.target.value)}
+            >
+              <option value="Manager">Manager</option>
+              <option value="Member">Member</option>
+              <option value="Viewer">Viewer</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="submit" disabled={loading}>
+          {loading ? 'Creating...' : 'Create Project'}
+        </button>
+
+        {error && <p>{error}</p>}
+      </form>
+    </section>
   )
 }

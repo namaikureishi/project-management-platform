@@ -88,7 +88,6 @@ def get_projects():
     finally:
         connection.close()
 
-
 @app.post("/api/projects")
 def create_project():
     user_id = session.get("user_id")
@@ -103,12 +102,22 @@ def create_project():
 
     name = data.get("project_name", "")
     description = data.get("description", "")
+    invite_email = data.get("invite_email", "")
+    invite_role = data.get("invite_role", "Member")
 
     if not isinstance(name, str) or not name.strip() or len(name) > 200:
         return jsonify({"error": "Invalid project name"}), 400
 
     if not isinstance(description, str):
         return jsonify({"error": "Invalid description"}), 400
+
+    if not isinstance(invite_email, str):
+        return jsonify({"error": "Invalid email"}), 400
+
+    invite_email = invite_email.strip().lower()
+
+    if invite_role not in ("Manager", "Member", "Viewer"):
+        return jsonify({"error": "Invalid member role"}), 400
 
     try:
         start_date, due_date = validate_project_dates(
@@ -122,6 +131,30 @@ def create_project():
 
     try:
         with connection.cursor() as cursor:
+
+            invited_user = None
+
+            # Find the optional invited member
+            if invite_email:
+                cursor.execute("""
+                    SELECT user_id
+                    FROM User
+                    WHERE email = %s
+                """, (invite_email,))
+
+                invited_user = cursor.fetchone()
+
+                if not invited_user:
+                    return jsonify({
+                        "error": "Invited user does not have an account"
+                    }), 404
+
+                if invited_user["user_id"] == user_id:
+                    return jsonify({
+                        "error": "You cannot invite yourself"
+                    }), 400
+
+            # Create the project
             cursor.execute("""
                 INSERT INTO Project (
                     user_id,
@@ -141,11 +174,27 @@ def create_project():
 
             project_id = cursor.lastrowid
 
+            # Add the project creator as the owner
             cursor.execute("""
                 INSERT INTO Belongs_to (user_id, project_id, role)
                 VALUES (%s, %s, 'Owner')
                 ON DUPLICATE KEY UPDATE role = 'Owner'
             """, (user_id, project_id))
+
+            # Add the invited member, if provided
+            if invited_user:
+                cursor.execute("""
+                    INSERT INTO Belongs_to (
+                        user_id,
+                        project_id,
+                        role
+                    )
+                    VALUES (%s, %s, %s)
+                """, (
+                    invited_user["user_id"],
+                    project_id,
+                    invite_role
+                ))
 
         connection.commit()
 
@@ -164,7 +213,6 @@ def create_project():
 
     finally:
         connection.close()
-
 
 @app.patch("/api/projects/<int:project_id>")
 def update_project(project_id):

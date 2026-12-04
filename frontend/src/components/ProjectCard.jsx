@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import TaskList from './TaskList'
+import Leaderboard from './Leaderboard'
 import ProjectMembers from './ProjectMembers'
 export default function ProjectCard({
   project,
@@ -8,6 +9,7 @@ export default function ProjectCard({
 }) {
   const [editing, setEditing] = useState(false)
   const [showTasks, setShowTasks] = useState(false)
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [name, setName] = useState(project.project_name)
   const [description, setDescription] = useState(project.description || '')
   const [error, setError] = useState('')
@@ -114,6 +116,14 @@ export default function ProjectCard({
             {showTasks ? 'Hide tasks' : 'Show tasks'}
           </button>
 
+          <button
+            type="button"
+            aria-expanded={showLeaderboard}
+            onClick={() => setShowLeaderboard(previous => !previous)}
+          >
+            {showLeaderboard ? 'Hide leaderboard' : 'Show leaderboard'}
+          </button>
+
           {project.role === 'Owner' && (
             <>
               <button onClick={() => {
@@ -131,6 +141,7 @@ export default function ProjectCard({
           )}
 
           {showTasks && <TaskList projectId={project.project_id} />}
+          {showLeaderboard && <Leaderboard projectId={project.project_id} />}
         </>
       )}
       <ProjectMembers

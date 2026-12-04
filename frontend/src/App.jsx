@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Auth from './pages/Auth'
+import NewPassword from './pages/NewPassword'
 import './App.css'
 import CreateProject from './components/CreateProject'
 import ProjectCard from './components/ProjectCard'
@@ -9,6 +10,8 @@ function App() {
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const resetToken = new URLSearchParams(window.location.search).get('token')
+  
 
   // Check for an existing login session
   useEffect(() => {
@@ -51,7 +54,14 @@ function App() {
       setError('Unable to log out')
     }
   }
-
+  if (resetToken) {
+  return (
+    <NewPassword
+      token={resetToken}
+      onBack={() => window.location.replace('/')}
+    />
+  )
+}
   if (loading) {
     return <p>Loading...</p>
   }

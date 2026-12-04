@@ -255,16 +255,8 @@ function App() {
 
               <CreateProject
                 onCreated={handleProjectCreated}
+                onCancel={() => createDialog.current.close()}
               />
-
-              <div className="modal-footer">
-                <button
-                  className="secondary-button"
-                  onClick={() => createDialog.current.close()}
-                >
-                  Cancel
-                </button>
-              </div>
             </dialog>
 
           </main>

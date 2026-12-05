@@ -63,6 +63,7 @@ function TaskList({
 
   const [members, setMembers] = useState([])
   const [priorityFilter, setPriorityFilter] = useState('')
+  const [labelFilter, setLabelFilter] = useState('')
   const [projectFilter, setProjectFilter] = useState('')
   const [sortBy, setSortBy] = useState('')
   const [createProjectId, setCreateProjectId] = useState('')
@@ -91,6 +92,20 @@ function TaskList({
   const canAssignNewTask =
     creationRole === 'Owner' ||
     creationRole === 'Manager'
+
+  function categoriesForProject(targetProjectId) {
+    if (targetProjectId == null) return []
+
+    const categories = new Map()
+    for (const task of tasks) {
+      const category = task.category?.trim()
+      if (category && String(task.project_id ?? projectId) === String(targetProjectId)) {
+        categories.set(category.toLowerCase(), category)
+      }
+    }
+
+    return [...categories.values()].sort((a, b) => a.localeCompare(b))
+  }
 
   // Retrieve tasks
 
@@ -274,6 +289,7 @@ function TaskList({
       ])
 
       setPriorityFilter('')
+      setLabelFilter('')
       setProjectFilter('')
       setCreatingTask(false)
 
@@ -545,7 +561,7 @@ function TaskList({
     )
   )
 
-  // Project filtering, priority filtering, and sorting
+  // Apply board filters and sorting
 
   const visibleTasks = assignedTasks
     .filter(task =>
@@ -555,6 +571,11 @@ function TaskList({
     .filter(task =>
       !projectFilter ||
       String(task.project_id) === projectFilter
+    )
+    .filter(task =>
+      !labelFilter || task.labels?.some(label =>
+        label.toLowerCase() === labelFilter.toLowerCase()
+      )
     )
     .sort((a, b) => {
       if (sortBy === 'name') {
@@ -749,6 +770,24 @@ function TaskList({
             </div>
           </div>
 
+          {labelFilter && (
+            <div className="task-label-filter">
+              <span role="status">Showing tasks labeled {labelFilter}</span>
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={taskActionsDisabled}
+                onClick={() => setLabelFilter('')}
+              >
+                Clear label filter
+              </button>
+            </div>
+          )}
+
+          {labelFilter && !loading && visibleTasks.length === 0 && (
+            <p>No tasks match the current filters.</p>
+          )}
+
           {loading && (
             <p>Loading tasks...</p>
           )}
@@ -822,6 +861,20 @@ function TaskList({
                               {task.category}
                             </span>
                           )}
+
+                          {task.labels?.map(label => (
+                            <button
+                              key={label}
+                              type="button"
+                              className="task-label"
+                              aria-label={`Filter by label: ${label}`}
+                              aria-pressed={labelFilter.toLowerCase() === label.toLowerCase()}
+                              disabled={taskActionsDisabled}
+                              onClick={() => setLabelFilter(label)}
+                            >
+                              {label}
+                            </button>
+                          ))}
 
                           {task.priority && (
                             <span
@@ -968,6 +1021,7 @@ function TaskList({
         <TaskModal
           members={members}
           canAssign={canAssignNewTask}
+          categorySuggestions={categoriesForProject(creationProjectId)}
           busy={busy}
           error={error}
           projects={isDashboard ? availableProjects : []}
@@ -992,6 +1046,7 @@ function TaskList({
           task={editingTask}
           members={members}
           canAssign={editingTask.permissions.can_manage}
+          categorySuggestions={categoriesForProject(editingTask.project_id ?? projectId)}
           busy={busy}
           error={error}
           onSubmit={handleSaveEdit}

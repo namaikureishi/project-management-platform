@@ -301,3 +301,34 @@
       flex-direction: column;
     }
   }
+
+.task-label-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.task-tags .task-label {
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid #ccd5eb;
+  border-radius: 999px;
+  background: #edf2ff;
+  color: #263b69;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.task-tags .task-label:hover:enabled,
+.task-tags .task-label[aria-pressed="true"] {
+  background: #dce6ff;
+  border-color: #6a81b5;
+}
+
+.task-tags .task-label:focus-visible {
+  outline: 2px solid #263b69;
+  outline-offset: 2px;
+}

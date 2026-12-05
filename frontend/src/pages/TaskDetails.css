@@ -5,14 +5,14 @@
   .task-back-button {
     border: none;
     background: transparent;
-    color: #6b7280;
+    color: #7183a5;
     padding: 0;
     font-size: 14px;
     margin-bottom: 24px;
   }
   
   .task-back-button:hover {
-    color: #3b82f6;
+    color: #4668ed;
   }
   
   .task-details-header {
@@ -24,7 +24,7 @@
   }
   
   .task-details-caption {
-    color: #6b7280;
+    color: #7183a5;
     font-size: 13px;
     margin-bottom: 8px;
   }
@@ -67,7 +67,7 @@
   
   .task-details-card {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 10px;
     padding: 24px;
   }
@@ -79,7 +79,7 @@
   }
   
   .task-full-description {
-    color: #4b5563;
+    color: #4f6389;
     font-size: 14px;
     line-height: 1.7;
     white-space: pre-wrap;
@@ -97,7 +97,7 @@
     align-items: center;
     gap: 16px;
     padding: 16px 0;
-    border-bottom: 1px solid #f0f1f5;
+    border-bottom: 1px solid #f2f4fa;
     font-size: 14px;
   }
   
@@ -106,7 +106,7 @@
   }
   
   .task-metadata-row > span:first-child {
-    color: #6b7280;
+    color: #7183a5;
   }
   
   .task-metadata-row strong {
@@ -118,15 +118,15 @@
     max-width: 150px;
     padding: 8px;
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 6px;
-    color: #374151;
+    color: #3a4d75;
   }
   
   .subtask-progress-heading {
     display: flex;
     justify-content: space-between;
-    color: #6b7280;
+    color: #7183a5;
     font-size: 13px;
     margin-bottom: 10px;
   }
@@ -143,16 +143,16 @@
   }
   
   .subtask-progress::-webkit-progress-bar {
-    background: #e5e7eb;
+    background: #d3dcf3;
   }
   
   .subtask-progress::-webkit-progress-value {
-    background: #28b67a;
+    background: #4fae95;
     border-radius: 10px;
   }
   
   .subtask-progress::-moz-progress-bar {
-    background: #28b67a;
+    background: #4fae95;
   }
   
   @media (max-width: 800px) {

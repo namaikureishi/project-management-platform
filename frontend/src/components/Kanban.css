@@ -26,10 +26,10 @@
   
   .task-filter {
     background: #ffffff;
-    border: 1px solid #d1d5db;
+    border: 1px solid #bdcbed;
     border-radius: 6px;
     padding: 10px 12px;
-    color: #374151;
+    color: #3a4d75;
     font-size: 13px;
   }
   
@@ -52,7 +52,7 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 4px;
-    color: #6b7280;
+    color: #7183a5;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.5px;
@@ -60,16 +60,16 @@
   
   .column-count {
     padding: 3px 7px;
-    background: #e5e7eb;
+    background: #d3dcf3;
     border-radius: 5px;
     font-size: 10px;
   }
   
   .empty-column {
     padding: 22px;
-    border: 1px dashed #d1d5db;
+    border: 1px dashed #bdcbed;
     border-radius: 7px;
-    color: #9ca3af;
+    color: #94a4c0;
     font-size: 12px;
     text-align: center;
   }
@@ -81,7 +81,7 @@
     flex-direction: column;
     gap: 12px;
     padding: 18px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 8px;
     background: #ffffff;
     box-shadow: 0 2px 3px rgba(0, 0, 0, 0.025);
@@ -90,14 +90,14 @@
   .kanban-task-card h3 {
     font-size: 15px;
     font-weight: 600;
-    color: #1f2937;
+    color: #24375c;
     overflow-wrap: anywhere;
   }
   
   .task-description {
     font-size: 13px;
     line-height: 1.5;
-    color: #6b7280;
+    color: #7183a5;
     overflow-wrap: anywhere;
   }
   
@@ -114,7 +114,7 @@
   }
   
   .task-title-link:hover {
-    color: #3b82f6;
+    color: #4668ed;
   }
   
   /* Task tags */
@@ -143,8 +143,8 @@
   }
   
   .priority-low {
-    background: #f3f4f6;
-    color: #6b7280;
+    background: #edf2ff;
+    color: #7183a5;
   }
   
   .priority-medium {
@@ -170,13 +170,13 @@
     padding: 4px 0;
     border: none;
     background: transparent;
-    color: #6b7280;
+    color: #7183a5;
     font-size: 12px;
     cursor: pointer;
   }
   
   .subtasks-toggle:hover {
-    color: #2563eb;
+    color: #3555cc;
   }
   
   /* Assignee */
@@ -188,8 +188,8 @@
     gap: 6px;
     padding: 4px 8px;
     border-radius: 5px;
-    background: #f3f4f6;
-    color: #374151;
+    background: #edf2ff;
+    color: #3a4d75;
     font-size: 11px;
   }
   
@@ -200,7 +200,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #211b38;
+    background: #24375c;
     color: #ffffff;
     font-size: 8px;
     font-weight: 600;
@@ -211,7 +211,7 @@
     flex-wrap: wrap;
     gap: 8px;
     font-size: 11px;
-    color: #6b7280;
+    color: #7183a5;
   }
   
   /* Task controls */
@@ -222,21 +222,21 @@
     flex-wrap: wrap;
     gap: 6px;
     padding-top: 10px;
-    border-top: 1px solid #edf0f2;
+    border-top: 1px solid #dde5f6;
   }
   
   .task-card-actions select,
   .task-card-actions button {
     padding: 6px 8px;
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 5px;
-    color: #374151;
+    color: #3a4d75;
     font-size: 11px;
   }
   
   .task-card-actions button:hover {
-    background: #f3f4f6;
+    background: #edf2ff;
   }
   
   .task-card-actions .delete-task-button {
@@ -255,7 +255,7 @@
     gap: 12px;
     padding: 12px;
     min-width: 0;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 6px;
   }
   
@@ -269,7 +269,7 @@
     flex-direction: column;
     gap: 6px;
     font-size: 12px;
-    color: #374151;
+    color: #3a4d75;
   }
   
   .task-edit-form input,
@@ -278,11 +278,11 @@
     width: 100%;
     min-width: 0;
     padding: 9px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 5px;
     background: #ffffff;
     font-size: 12px;
-    color: #374151;
+    color: #3a4d75;
   }
   
   /* Responsive board */

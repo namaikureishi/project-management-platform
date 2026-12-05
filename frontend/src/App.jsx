@@ -7,7 +7,9 @@ import CreateProject from './components/CreateProject'
 import ProjectDashboardCard from './components/ProjectDashboardCard'
 import TaskList from './components/TaskList'
 import Leaderboard from './components/Leaderboard'
+import Mascot from './components/Mascot'
 import './App.css'
+import './theme.css'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -192,7 +194,7 @@ function App() {
           aria-label="Clearspace home"
           onClick={handleShowProjects}
         >
-          C
+          <Mascot className="brand-mascot" />
         </button>
 
         <nav className="sidebar-nav">

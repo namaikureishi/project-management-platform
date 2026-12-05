@@ -3,7 +3,7 @@
 .your-tasks-page {
   min-height: calc(100vh - 64px);
   padding: 48px 32px;
-  background: #f0f1f5;
+  background: #f2f4fa;
 }
 
 .your-tasks-page .kanban-section {
@@ -24,7 +24,7 @@
 
 .task-project-name {
   font-size: 12px;
-  color: #6b7280;
+  color: #7183a5;
   margin-top: 6px;
   margin-bottom: 12px;
 }

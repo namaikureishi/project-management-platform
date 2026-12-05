@@ -9,6 +9,10 @@ export default function TaskModal({
   canAssign = false,
   busy = false,
   error = '',
+  projects = [],
+  selectedProjectId,
+  onProjectChange,
+  currentUserId,
   onSubmit,
   onCancel
 }) {
@@ -37,6 +41,11 @@ export default function TaskModal({
 
     if (!title) {
       setValidationError('Enter a task name.')
+      return
+    }
+
+    if (!isEditing && projects.length > 0 && !selectedProjectId) {
+      setValidationError('Select a project.')
       return
     }
 
@@ -80,6 +89,7 @@ export default function TaskModal({
       }}
     >
       <div className="task-modal-heading">
+
         <h2 id="task-modal-title">
           {isEditing ? 'Edit a Task' : 'Add a Task'}
         </h2>
@@ -93,6 +103,7 @@ export default function TaskModal({
         >
           ×
         </button>
+
       </div>
 
       <p className="task-modal-description">
@@ -102,9 +113,12 @@ export default function TaskModal({
 
       <form onSubmit={handleSubmit}>
         <fieldset disabled={busy}>
+
           <label className="task-modal-field">
+
             <span>
-              Task Name<span className="required-mark">*</span>
+              Task Name
+              <span className="required-mark">*</span>
             </span>
 
             <input
@@ -114,6 +128,7 @@ export default function TaskModal({
               maxLength={200}
               required
             />
+
           </label>
 
           <label className="task-modal-field">
@@ -125,7 +140,41 @@ export default function TaskModal({
               placeholder="Enter task description..."
               rows={3}
             />
+
           </label>
+
+          {/* Project selection for personal dashboard */}
+
+          {!isEditing && projects.length > 0 && (
+            <label className="task-modal-field">
+
+              <span>
+                Project
+                <span className="required-mark">*</span>
+              </span>
+
+              <select
+                value={selectedProjectId ?? ''}
+                onChange={event => {
+                  setValidationError('')
+                  onProjectChange(event.target.value)
+                }}
+                required
+              >
+
+                {projects.map(project => (
+                  <option
+                    key={project.project_id}
+                    value={project.project_id}
+                  >
+                    {project.project_name}
+                  </option>
+                ))}
+
+              </select>
+
+            </label>
+          )}
 
           <h3 className="task-modal-details-title">
             Details
@@ -135,13 +184,28 @@ export default function TaskModal({
 
             {canAssign && (
               <label className="task-detail-row">
+
                 <span>Assignee</span>
 
                 <select
+                  key={selectedProjectId ?? task?.task_id}
                   name="assignee_id"
-                  defaultValue={task?.assignee_id ?? ''}
+                  defaultValue={
+                    isEditing
+                      ? task?.assignee_id ?? ''
+                      : members.some(member =>
+                          member.role !== 'Viewer' &&
+                          String(member.user_id) ===
+                            String(currentUserId)
+                        )
+                        ? currentUserId
+                        : ''
+                  }
                 >
-                  <option value="">Unassigned</option>
+
+                  <option value="">
+                    Unassigned
+                  </option>
 
                   {task?.assignee_id != null &&
                     !members.some(member =>
@@ -165,11 +229,14 @@ export default function TaskModal({
                         {member.name}
                       </option>
                     ))}
+
                 </select>
+
               </label>
             )}
 
             <label className="task-detail-row">
+
               <span>Start date</span>
 
               <input
@@ -177,9 +244,11 @@ export default function TaskModal({
                 name="start_date"
                 defaultValue={task?.start_date || ''}
               />
+
             </label>
 
             <label className="task-detail-row">
+
               <span>Due date</span>
 
               <input
@@ -187,26 +256,37 @@ export default function TaskModal({
                 name="due_date"
                 defaultValue={task?.due_date || ''}
               />
+
             </label>
 
             <label className="task-detail-row">
+
               <span>Priority</span>
 
               <select
                 name="priority"
                 defaultValue={task?.priority || ''}
               >
-                <option value="">None</option>
+
+                <option value="">
+                  None
+                </option>
 
                 {PRIORITIES.map(priority => (
-                  <option key={priority} value={priority}>
+                  <option
+                    key={priority}
+                    value={priority}
+                  >
                     {priority}
                   </option>
                 ))}
+
               </select>
+
             </label>
 
             <label className="task-detail-row">
+
               <span>Category</span>
 
               <input
@@ -215,9 +295,17 @@ export default function TaskModal({
                 placeholder="None"
                 maxLength={50}
               />
+
             </label>
 
           </div>
+
+          {!isEditing && projects.length > 0 && (
+            <p className="task-modal-description">
+              Only tasks assigned to you will appear
+              on your personal dashboard.
+            </p>
+          )}
 
           {(validationError || error) && (
             <p className="task-modal-error" role="alert">
@@ -226,6 +314,7 @@ export default function TaskModal({
           )}
 
           <div className="task-modal-actions">
+
             <button
               type="button"
               className="task-modal-cancel"
@@ -245,9 +334,12 @@ export default function TaskModal({
                   ? 'Save Changes'
                   : 'Add'}
             </button>
+
           </div>
+
         </fieldset>
       </form>
+
     </dialog>
   )
 }

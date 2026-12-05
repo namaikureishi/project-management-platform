@@ -59,6 +59,7 @@ function TaskList({
 
   const [members, setMembers] = useState([])
   const [priorityFilter, setPriorityFilter] = useState('')
+  const [projectFilter, setProjectFilter] = useState('')
   const [sortBy, setSortBy] = useState('')
   const [createProjectId, setCreateProjectId] = useState('')
 
@@ -87,7 +88,7 @@ function TaskList({
     creationRole === 'Owner' ||
     creationRole === 'Manager'
 
-  // Retrieve tasks
+  // Retrieve project tasks or personal dashboard tasks
 
   useEffect(() => {
     const controller = new AbortController()
@@ -166,20 +167,69 @@ function TaskList({
   // Open Add Task modal
 
   async function handleOpenCreate() {
-    if (!creationProjectId) return
+    const targetProject = isDashboard
+      ? availableProjects.find(project =>
+          String(project.project_id) === projectFilter
+        ) || creationProject
+      : {
+          project_id: projectId,
+          role
+        }
+
+    if (!targetProject?.project_id) return
 
     setBusy(true)
     setError('')
 
     try {
-      const projectMembers = canAssignNewTask
-        ? await request(
-            `/api/projects/${creationProjectId}/members`
-          )
-        : []
+      const projectMembers =
+        targetProject.role === 'Owner' ||
+        targetProject.role === 'Manager'
+          ? await request(
+              `/api/projects/${targetProject.project_id}/members`
+            )
+          : []
 
       setMembers(projectMembers)
+
+      if (isDashboard) {
+        setCreateProjectId(
+          String(targetProject.project_id)
+        )
+      }
+
       setCreatingTask(true)
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // Change the project inside the Add Task modal
+
+  async function handleChangeCreationProject(newProjectId) {
+    const project = availableProjects.find(
+      item =>
+        String(item.project_id) === String(newProjectId)
+    )
+
+    if (!project) return
+
+    setBusy(true)
+    setError('')
+
+    try {
+      const projectMembers =
+        project.role === 'Owner' ||
+        project.role === 'Manager'
+          ? await request(
+              `/api/projects/${project.project_id}/members`
+            )
+          : []
+
+      setMembers(projectMembers)
+      setCreateProjectId(String(project.project_id))
     } catch (error) {
       setError(error.message)
     } finally {
@@ -215,6 +265,7 @@ function TaskList({
       ])
 
       setPriorityFilter('')
+      setProjectFilter('')
       setCreatingTask(false)
     } catch (error) {
       setError(error.message)
@@ -410,7 +461,7 @@ function TaskList({
     Boolean(deletingTask) ||
     showInvite
 
-  // Only show assigned tasks on Your Tasks dashboard
+  // Show only personally assigned tasks on Your Tasks
 
   const assignedTasks = tasks.filter(task =>
     !isDashboard || (
@@ -420,12 +471,16 @@ function TaskList({
     )
   )
 
-  // Filter and sort tasks
+  // Apply priority filter, project filter, and sorting
 
   const visibleTasks = assignedTasks
     .filter(task =>
       !priorityFilter ||
       task.priority === priorityFilter
+    )
+    .filter(task =>
+      !projectFilter ||
+      String(task.project_id) === projectFilter
     )
     .sort((a, b) => {
       if (sortBy === 'name') {
@@ -556,21 +611,18 @@ function TaskList({
               {isDashboard && (
                 <select
                   className="task-filter"
-                  aria-label="Project for new task"
-                  value={creationProject?.project_id ?? ''}
+                  aria-label="Filter by project"
+                  value={projectFilter}
                   disabled={taskActionsDisabled}
                   onChange={event =>
-                    setCreateProjectId(event.target.value)
+                    setProjectFilter(event.target.value)
                   }
                 >
+                  <option value="">
+                    All projects
+                  </option>
 
-                  {availableProjects.length === 0 && (
-                    <option value="">
-                      No available projects
-                    </option>
-                  )}
-
-                  {availableProjects.map(project => (
+                  {projects.map(project => (
                     <option
                       key={project.project_id}
                       value={project.project_id}
@@ -578,7 +630,6 @@ function TaskList({
                       {project.project_name}
                     </option>
                   ))}
-
                 </select>
               )}
 
@@ -842,6 +893,12 @@ function TaskList({
           canAssign={canAssignNewTask}
           busy={busy}
           error={error}
+          projects={isDashboard ? availableProjects : []}
+          selectedProjectId={creationProjectId}
+          onProjectChange={handleChangeCreationProject}
+          currentUserId={
+            isDashboard ? currentUserId : undefined
+          }
           onSubmit={handleCreate}
           onCancel={() => {
             setCreatingTask(false)

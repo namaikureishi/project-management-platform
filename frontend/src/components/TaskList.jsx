@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import SubtaskList from './SubtaskList'
 import TaskModal from './TaskModal'
 import DeleteTaskModal from './DeleteTaskModal'
+import InviteUserModal from './InviteUserModal'
 import TaskDetails from '../pages/TaskDetails'
 import './Kanban.css'
 
@@ -53,6 +54,9 @@ function TaskList({
   const [creatingTask, setCreatingTask] = useState(false)
   const [deletingTask, setDeletingTask] = useState(null)
 
+  const [showInvite, setShowInvite] = useState(false)
+  const [inviteMessage, setInviteMessage] = useState('')
+
   const [members, setMembers] = useState([])
   const [priorityFilter, setPriorityFilter] = useState('')
   const [sortBy, setSortBy] = useState('')
@@ -83,7 +87,7 @@ function TaskList({
     creationRole === 'Owner' ||
     creationRole === 'Manager'
 
-  // Retrieve project tasks or tasks across all projects
+  // Retrieve tasks
 
   useEffect(() => {
     const controller = new AbortController()
@@ -183,7 +187,7 @@ function TaskList({
     }
   }
 
-  // Create a task
+  // Create task
 
   async function handleCreate(values) {
     setBusy(true)
@@ -242,7 +246,7 @@ function TaskList({
     }
   }
 
-  // Delete a task
+  // Delete task
 
   async function handleDelete(taskId) {
     setBusy(true)
@@ -373,8 +377,11 @@ function TaskList({
     )
   }
 
+  // Task details navigation
+
   function handleOpenTask(taskId) {
     setError('')
+    setInviteMessage('')
     setOpenTaskId(null)
     setSelectedTaskId(taskId)
   }
@@ -400,9 +407,10 @@ function TaskList({
     busy ||
     Boolean(editingTask) ||
     creatingTask ||
-    Boolean(deletingTask)
+    Boolean(deletingTask) ||
+    showInvite
 
-  // Only show assigned tasks on the personal dashboard
+  // Only show assigned tasks on Your Tasks dashboard
 
   const assignedTasks = tasks.filter(task =>
     !isDashboard || (
@@ -412,7 +420,7 @@ function TaskList({
     )
   )
 
-  // Apply priority filter and sorting
+  // Filter and sort tasks
 
   const visibleTasks = assignedTasks
     .filter(task =>
@@ -453,11 +461,18 @@ function TaskList({
       {error &&
         !editingTask &&
         !creatingTask &&
-        !deletingTask && (
+        !deletingTask &&
+        !showInvite && (
           <p className="form-error" role="alert">
             {error}
           </p>
         )}
+
+      {inviteMessage && (
+        <p className="invite-success" role="status">
+          {inviteMessage}
+        </p>
+      )}
 
       {selectedTask ? (
 
@@ -580,6 +595,26 @@ function TaskList({
               >
                 Add a task
               </button>
+
+              {isDashboard && (
+                <button
+                  type="button"
+                  className="invite-button"
+                  disabled={
+                    taskActionsDisabled ||
+                    !projects.some(project =>
+                      project.role === 'Owner'
+                    )
+                  }
+                  onClick={() => {
+                    setError('')
+                    setInviteMessage('')
+                    setShowInvite(true)
+                  }}
+                >
+                  Invite
+                </button>
+              )}
 
             </div>
           </div>
@@ -799,6 +834,8 @@ function TaskList({
 
       )}
 
+      {/* Add Task Modal */}
+
       {creatingTask && (
         <TaskModal
           members={members}
@@ -812,6 +849,8 @@ function TaskList({
           }}
         />
       )}
+
+      {/* Edit Task Modal */}
 
       {editingTask && (
         <TaskModal
@@ -829,6 +868,8 @@ function TaskList({
         />
       )}
 
+      {/* Delete Task Modal */}
+
       {deletingTask && (
         <DeleteTaskModal
           task={deletingTask}
@@ -840,6 +881,23 @@ function TaskList({
           onCancel={() => {
             setDeletingTask(null)
             setError('')
+          }}
+        />
+      )}
+
+      {/* Invite User Modal */}
+
+      {isDashboard && showInvite && (
+        <InviteUserModal
+          projects={projects}
+          onInvited={() => {
+            setShowInvite(false)
+            setInviteMessage(
+              'Project member added successfully.'
+            )
+          }}
+          onCancel={() => {
+            setShowInvite(false)
           }}
         />
       )}

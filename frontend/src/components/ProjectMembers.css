@@ -1,0 +1,243 @@
+/* Project members */
+
+.members-section {
+  width: 100%;
+  max-width: 1100px;
+  margin: 24px auto;
+}
+
+.members-heading {
+  margin-bottom: 20px;
+}
+
+.members-heading h2 {
+  font-size: 24px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+
+.members-heading p {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.members-toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.members-section input,
+.members-section select {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 13px;
+}
+
+.member-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.role-filter {
+  min-width: 120px;
+}
+
+/* Members table */
+
+.members-list {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.members-list-header,
+.member-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 36px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.members-list-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.member-row {
+  min-height: 72px;
+  border-top: 1px solid #edf0f2;
+}
+
+.member-row:hover {
+  background: #fafbfc;
+}
+
+.member-row .role-badge {
+  justify-self: start;
+}
+
+.member-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.member-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.member-email {
+  font-size: 12px;
+  color: #6b7280;
+  overflow-wrap: anywhere;
+}
+
+/* Member action menu */
+
+.member-menu {
+  position: relative;
+}
+
+.member-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 20px;
+  list-style: none;
+}
+
+.member-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.member-menu summary:hover {
+  background: #f0f1f5;
+}
+
+.member-menu-content {
+  position: absolute;
+  top: 35px;
+  right: 0;
+  width: 185px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  z-index: 20;
+}
+
+.member-menu-content label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.member-menu-content select {
+  width: 100%;
+}
+
+.remove-member-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px;
+  border: none;
+  border-radius: 4px;
+  color: #dc2626;
+  background: #fef2f2;
+  font-size: 12px;
+  text-align: left;
+}
+
+.remove-member-button:hover {
+  background: #fee2e2;
+}
+
+/* Add member form */
+
+.add-member-form {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.add-member-form h3 {
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.add-member-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.add-member-fields input {
+  flex: 1;
+  min-width: 0;
+}
+
+.members-empty {
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+  .members-toolbar,
+  .add-member-fields {
+    flex-direction: column;
+  }
+
+  .member-row,
+  .members-list-header {
+    grid-template-columns: minmax(0, 1fr) 70px 28px;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .member-avatar {
+    width: 30px;
+    height: 30px;
+  }
+}

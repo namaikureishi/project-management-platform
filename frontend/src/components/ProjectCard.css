@@ -1,0 +1,182 @@
+/* Project cards */
+
+.projects-grid .project-card {
+  border: 1px solid #edf0f2;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 22px;
+  min-width: 0;
+  min-height: 220px;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(31, 41, 55, 0.025);
+}
+
+.projects-grid .project-card:hover {
+  border-color: #d1d5db;
+}
+
+.project-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.project-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+/* Project card details */
+
+.project-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.project-card-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.project-description {
+  color: #6b7280;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Project roles */
+
+.role-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-owner {
+  color: #168b94;
+  background: #e3f5f5;
+}
+
+.role-manager {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.role-member {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.role-viewer {
+  color: #6b7280;
+  background: #f3f4f6;
+}
+
+/* Project dates */
+
+.project-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.date-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #f7f8fa;
+  border-radius: 5px;
+}
+
+.date-box span {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.date-box strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+/* Dashboard card buttons */
+
+.projects-grid .project-card button {
+  padding: 7px 12px;
+  margin-top: 10px;
+  margin-right: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.projects-grid .project-card button:hover {
+  background: #f3f4f6;
+}
+
+.projects-grid .project-card .view-project-button {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+.projects-grid .project-card .view-project-button:hover {
+  background: #2563eb;
+}
+
+/* Project management actions */
+
+.project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.edit-project-button {
+  padding: 9px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 13px;
+}
+
+.edit-project-button:hover {
+  background: #f3f4f6;
+}
+
+.delete-project-button {
+  padding: 9px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.delete-project-button:hover {
+  background: #fee2e2;
+}
+
+.project-edit-form .project-dates {
+  margin: 0;
+}
+
+.project-card > .form-error {
+  margin-top: 16px;
+}

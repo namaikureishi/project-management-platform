@@ -1,0 +1,102 @@
+/* Progress bars */
+
+.project-card progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 10px 0;
+  appearance: none;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.project-card progress::-webkit-progress-bar {
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+
+.project-card progress::-webkit-progress-value {
+  background: #28b67a;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.project-card progress::-moz-progress-bar {
+  background: #28b67a;
+  border-radius: 10px;
+}
+
+/* Dashboard progress and health indicators */
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.progress-heading strong {
+  font-weight: 600;
+  color: #374151;
+}
+
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.health-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.health-success {
+  background: #ecfdf5;
+  color: #15803d;
+}
+
+.health-warning {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.health-danger {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.health-neutral {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.health-upcoming {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.progress-warning progress::-webkit-progress-value {
+  background: #eac54f;
+}
+
+.progress-warning progress::-moz-progress-bar {
+  background: #eac54f;
+}
+
+.progress-danger progress::-webkit-progress-value {
+  background: #ef4444;
+}
+
+.progress-danger progress::-moz-progress-bar {
+  background: #ef4444;
+}

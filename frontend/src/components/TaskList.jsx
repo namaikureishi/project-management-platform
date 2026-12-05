@@ -42,7 +42,8 @@ function TaskList({
   role,
   projects,
   currentUserId,
-  onTasksChanged
+  onTasksChanged,
+  onTaskViewChange
 }) {
   const [tasks, setTasks] = useState([])
   const subtaskRefreshes = useRef(new Map())
@@ -582,6 +583,14 @@ function TaskList({
   const selectedTask = assignedTasks.find(
     task => task.task_id === selectedTaskId
   )
+
+  // Let the parent page know when a single task is open, so it can hide
+  // project-level content (heading, overview) and show only the task.
+  const taskOpen = Boolean(selectedTask)
+
+  useEffect(() => {
+    onTaskViewChange?.(taskOpen)
+  }, [taskOpen, onTaskViewChange])
 
   return (
     <section className="kanban-section">

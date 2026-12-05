@@ -1,6 +1,8 @@
 import SubtaskList from '../components/SubtaskList'
 import TaskTimer from '../components/TaskTimer'
 import TaskComments from '../components/TaskComments'
+import TaskAttachments from '../components/TaskAttachments'
+import useTaskDiscussion from '../components/useTaskDiscussion'
 import './TaskDetails.css'
 
 const STATUSES = ['To Do', 'In Progress', 'In Review', 'Done']
@@ -14,6 +16,7 @@ export default function TaskDetails({
   onStatusChange,
   onSubtasksChange
 }) {
+  const discussion = useTaskDiscussion(task.task_id)
   const completed = task.subtask_done ?? 0
   const total = task.subtask_total ?? 0
 
@@ -111,12 +114,13 @@ export default function TaskDetails({
             />
           </section>
 
-          <TaskTimer key={task.task_id} taskId={task.task_id} />
-          <TaskComments key={`discussion-${task.task_id}`} taskId={task.task_id} />
+          <TaskComments discussion={discussion} />
 
         </div>
 
-        <aside className="task-details-card task-metadata">
+        <aside className="task-details-side">
+
+        <section className="task-details-card task-metadata">
           <h3>Details</h3>
 
           <div className="task-metadata-row">
@@ -174,6 +178,15 @@ export default function TaskDetails({
               {task.category || 'None'}
             </strong>
           </div>
+
+        </section>
+
+        <section className="task-time-tracking">
+          <h3>Time tracking</h3>
+          <TaskTimer key={task.task_id} taskId={task.task_id} />
+        </section>
+
+        <TaskAttachments discussion={discussion} />
 
         </aside>
       </div>

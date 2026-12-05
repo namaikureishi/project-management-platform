@@ -1,151 +1,178 @@
-import { useEffect, useState } from 'react'
+import './TaskDiscussion.css'
 
-async function request(url, options) {
-  const response = await fetch(url, options)
-  const data = await response.json().catch(() => null)
-  if (!response.ok) {
-    throw new Error(data?.error || `Request failed (${response.status})`)
-  }
-  return data
+const avatarColors = [
+  '#211b38',
+  '#8064f5',
+  '#28b67a',
+  '#3b82f6',
+  '#374151',
+  '#e98a45'
+]
+
+function initials(name) {
+  return (name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(word => word[0])
+    .join('')
+    .toUpperCase()
 }
 
-function AttachmentLink({ attachment, base }) {
-  const url = attachment.file_url
-  if (url.startsWith('gs://')) {
-    const name = url.split('/').at(-1) || 'Download attachment'
-    return <a href={`${base}/attachments/${attachment.attachment_id}/download`}>{name}</a>
-  }
-  if (!/^https?:\/\//i.test(url)) return <span>{url}</span>
-  return <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+// Database datetimes come back without a timezone and are stored in UTC.
+function parseDbTime(value) {
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(value)
+  return new Date(hasZone ? value : `${value.replace(' ', 'T')}Z`)
 }
 
-export default function TaskComments({ taskId }) {
-  const base = `/api/tasks/${taskId}`
-  const [result, setResult] = useState(null)
-  const [revision, setRevision] = useState(0)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const current = result?.revision === revision ? result : null
+// "Just now", "2 hours ago", "Yesterday", or "Dec 3"
+function timeAgo(value) {
+  if (!value) return ''
+  const date = parseDbTime(value)
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000))
 
-  useEffect(() => {
-    const controller = new AbortController()
-    request(`${base}/discussion`, { signal: controller.signal })
-      .then(data => {
-        if (!controller.signal.aborted) setResult({ revision, data })
-      })
-      .catch(error => {
-        if (!controller.signal.aborted) setResult({ revision, error: error.message })
-      })
-    return () => controller.abort()
-  }, [base, revision])
+  if (seconds < 60) return 'Just now'
 
-  async function mutate(path, options) {
-    setBusy(true)
-    setError('')
-    try {
-      await request(`${base}/${path}`, options)
-      setRevision(previous => previous + 1)
-    } catch (error) {
-      setError(error.message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
 
-  function add(event, path) {
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+
+  const days = Math.floor(hours / 24)
+  if (days === 1) return 'Yesterday'
+
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(date.getFullYear() !== new Date().getFullYear() && { year: 'numeric' })
+  })
+}
+
+export default function TaskComments({ discussion }) {
+  const { data, loading, loadError, busy, actionError, retry, mutate } = discussion
+
+  function add(event) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    if (path === 'attachments') {
-      mutate(path, { method: 'POST', body: fields })
-      return
-    }
-    const body = Object.fromEntries(fields)
-    mutate(path, {
+    const form = event.currentTarget
+    const body = Object.fromEntries(new FormData(form))
+    mutate('comments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     })
+    form.reset()
   }
 
-  function remove(path, message) {
-    if (window.confirm(message)) mutate(path, { method: 'DELETE' })
+  function remove(commentId) {
+    if (window.confirm('Delete this comment?')) {
+      mutate(`comments/${commentId}`, { method: 'DELETE' })
+    }
   }
 
-  if (!current) return <p role="status">Loading comments and attachments…</p>
-  if (current.error) {
+  if (loading) {
     return (
       <section className="task-details-card">
-        <p role="alert">{current.error}</p>
-        <button type="button" className="secondary-button"
-          onClick={() => setRevision(previous => previous + 1)}>Retry</button>
+        <h3>Activity &amp; comments</h3>
+        <p className="discussion-empty" role="status">Loading comments…</p>
       </section>
     )
   }
 
-  const { comments, attachments, can_comment, can_manage_attachments } = current.data
+  if (loadError) {
+    return (
+      <section className="task-details-card">
+        <h3>Activity &amp; comments</h3>
+        <p className="discussion-error" role="alert">{loadError}</p>
+        <button type="button" className="secondary-button" onClick={retry}>
+          Retry
+        </button>
+      </section>
+    )
+  }
+
+  const { comments, can_comment } = data
 
   return (
-    <>
-      {error && <p role="alert">{error}</p>}
-      <section className="task-details-card">
-        <h3>Comments</h3>
-        {comments.length === 0 && <p>No comments yet.</p>}
-        {comments.length > 0 && (
-          <ul>
-            {comments.map(comment => (
-              <li key={comment.comment_id}>
-                <strong>{comment.author}</strong>
-                <p className="task-full-description">{comment.content}</p>
-                {comment.can_delete && (
-                  <button type="button" className="secondary-button" disabled={busy}
-                    onClick={() => remove(`comments/${comment.comment_id}`, 'Delete this comment?')}>
-                    Delete comment
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {can_comment && (
-          <form onSubmit={event => add(event, 'comments')}>
-            <label>
-              Comment
-              <textarea name="content" required maxLength={2000} disabled={busy} />
-            </label>
-            <button type="submit" className="secondary-button" disabled={busy}>Post comment</button>
-          </form>
-        )}
-      </section>
+    <section className="task-details-card">
+      <h3>Activity &amp; comments</h3>
 
-      <section className="task-details-card">
-        <h3>Attachments</h3>
-        {attachments.length === 0 && <p>No attachments yet.</p>}
-        {attachments.length > 0 && (
-          <ul>
-            {attachments.map(attachment => (
-              <li key={attachment.attachment_id} style={{ overflowWrap: 'anywhere' }}>
-                <AttachmentLink attachment={attachment} base={base} />
-                {attachment.file_type && <> ({attachment.file_type})</>}
-                {can_manage_attachments && (
-                  <button type="button" className="secondary-button" disabled={busy}
-                    onClick={() => remove(`attachments/${attachment.attachment_id}`, 'Remove this attachment?')}>
-                    Remove attachment
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {can_manage_attachments && (
-          <form onSubmit={event => add(event, 'attachments')}>
-            <label>
-              Choose file (up to 10 MB)
-              <input type="file" name="file" required disabled={busy} />
-            </label>
-            <button type="submit" className="secondary-button" disabled={busy}>Upload file</button>
-          </form>
-        )}
-      </section>
-    </>
+      {actionError && (
+        <p className="discussion-error" role="alert">{actionError}</p>
+      )}
+
+      {comments.length === 0 && (
+        <p className="discussion-empty">No comments yet.</p>
+      )}
+
+      {comments.length > 0 && (
+        <ul className="comment-list">
+          {comments.map(comment => (
+            <li className="comment" key={comment.comment_id}>
+              <div
+                className="comment-avatar"
+                aria-hidden="true"
+                style={{
+                  backgroundColor:
+                    avatarColors[comment.user_id % avatarColors.length]
+                }}
+              >
+                {initials(comment.author)}
+              </div>
+
+              <div className="comment-body">
+                <div className="comment-meta">
+                  <strong className="comment-author">{comment.author}</strong>
+
+                  <span className="comment-time">
+                    {timeAgo(comment.created_at)}
+                  </span>
+
+                  {comment.can_delete && (
+                    <button
+                      type="button"
+                      className="comment-delete"
+                      disabled={busy}
+                      aria-label={`Delete comment by ${comment.author}`}
+                      onClick={() => remove(comment.comment_id)}
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+
+                <p className="comment-text">{comment.content}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {can_comment && (
+        <form className="comment-form" onSubmit={add}>
+          <div className="comment-avatar comment-avatar-you" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+              stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+            </svg>
+          </div>
+
+          <textarea
+            name="content"
+            aria-label="Write a comment"
+            placeholder="Write a comment…"
+            required
+            maxLength={2000}
+            rows={2}
+            disabled={busy}
+          />
+
+          <button type="submit" className="comment-post-button" disabled={busy}>
+            Post
+          </button>
+        </form>
+      )}
+    </section>
   )
 }

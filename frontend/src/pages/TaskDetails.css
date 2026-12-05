@@ -65,6 +65,19 @@
     gap: 20px;
   }
   
+  .task-details-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .task-time-tracking h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
   .task-details-card {
     background: #ffffff;
     border: 1px solid #d3dcf3;

@@ -326,15 +326,15 @@ locally and are pending deployment.
 - [x] Configure production service account and IAM permissions
 - [x] Verify production database connectivity locally
 - [X] Complete and verify App Engine deployment
-- [ ] Implement task and subtask management
+- [X] Implement task and subtask management
 - [x] Implement collaboration features
 - [x] Implement shared project access
 - [x] Implement adding and removing project members
 - [x] Implement project role management
 - [x] Implement React collaboration interface
 - [x] Test collaboration backend authorization
-- [ ] Implement leaderboard and time tracking
-- [ ] Improve user interface and styling
+- [X] Implement leaderboard and time tracking
+- [X] Improve user interface and styling
 - [ ] Define and document database-level security (developer vs. end-user access)
 - [ ] Write and run GRANT/REVOKE statements to restrict privileges (e.g., limited app account vs. individual developer accounts)
 - [ ] Verify the app's production MySQL account has only the permissions it needs

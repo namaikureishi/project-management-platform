@@ -1,0 +1,190 @@
+/* Time tracking card (task details side panel) */
+
+.task-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 2px solid #c3d0f1;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #a6b7e53d;
+}
+
+.task-timer-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.task-timer-label {
+  color: #7183a5;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 12px;
+}
+
+.task-timer-total {
+  color: #24375c;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-timer-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 30px;
+  background: #e3f3ef;
+  color: #3f8f7a;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-timer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4fae95;
+  animation: timer-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes timer-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.task-timer-button {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #3555cc;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #6685ff, #4668ed);
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #3555cc;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.task-timer-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 #3555cc;
+}
+
+.task-timer-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Mint while running, so it reads differently from "start" */
+.task-timer-button.is-running {
+  border-color: #3f8f7a;
+  background: linear-gradient(180deg, #6cc3aa, #4fae95);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #3f8f7a;
+}
+
+.task-timer-button.is-running:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 #3f8f7a;
+}
+
+.task-timer-status {
+  color: #7183a5;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+}
+
+.task-timer-error {
+  padding: 10px 12px;
+  border: 1px solid #edc2d0;
+  border-radius: 5px;
+  background: #fff0f4;
+  color: #b34d6c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.task-timer-retry {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border: 1px solid #bdcbed;
+  border-radius: 6px;
+  background: #f9faff;
+  color: #5575dc;
+  font-weight: 700;
+}
+
+.task-timer-retry:hover {
+  background: #e6edff;
+}
+
+/* Past sessions */
+
+.task-timer-sessions summary {
+  color: #5575dc;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.task-timer-sessions ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.task-timer-sessions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: #f4f7ff;
+}
+
+.session-when {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  color: #7183a5;
+  font-size: 11px;
+}
+
+.session-when strong {
+  color: #24375c;
+  font-size: 12px;
+}
+
+.session-length {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 30px;
+  background: #e6edff;
+  color: #3555cc;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-timer-button {
+    transition: none;
+  }
+
+  .task-timer-dot {
+    animation: none;
+  }
+}

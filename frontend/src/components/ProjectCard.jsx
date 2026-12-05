@@ -3,6 +3,34 @@ import TaskList from './TaskList'
 import ProjectProgress from './ProjectProgress'
 import Leaderboard from './Leaderboard'
 
+function formatDate(value) {
+  if (!value) return 'Not set'
+
+  return new Date(`${value}T00:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  })
+}
+
+// "23 days left", "Due today", "Overdue by 2 days"
+function getDueNote(value) {
+  if (!value) return null
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const days = Math.round(
+    (new Date(`${value}T00:00:00`) - today) / 86400000
+  )
+  const plural = count => `${count} day${count === 1 ? '' : 's'}`
+
+  if (days < 0) return { text: `Overdue by ${plural(-days)}`, tone: 'overdue' }
+  if (days === 0) return { text: 'Due today', tone: 'soon' }
+  if (days <= 7) return { text: `${plural(days)} left`, tone: 'soon' }
+  return { text: `${plural(days)} left`, tone: 'normal' }
+}
+
 export default function ProjectCard({
   project,
   onUpdated,
@@ -213,111 +241,125 @@ export default function ProjectCard({
       ) : (
 
         <>
-          <div className="project-card-header">
+          <div className="overview-header">
 
-            <div>
-              <h3>{project.project_name}</h3>
+            <div className="overview-title">
+
+              <div className="overview-title-row">
+                <h3>{project.project_name}</h3>
+
+                <span
+                  className={`role-badge role-${project.role.toLowerCase()}`}
+                >
+                  {project.role}
+                </span>
+              </div>
 
               <p className="project-description">
                 {project.description || 'No description'}
               </p>
+
             </div>
 
-            <span
-              className={`role-badge role-${project.role.toLowerCase()}`}
-            >
-              {project.role}
-            </span>
+            <div className="overview-actions">
+
+              {!summaryOnly && (
+                onView ? (
+                  <button
+                    type="button"
+                    className="overview-action is-primary"
+                    onClick={() =>
+                      onView(project.project_id)
+                    }
+                  >
+                    View Project
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="overview-action is-primary"
+                    onClick={() =>
+                      setShowTasks(previous => !previous)
+                    }
+                  >
+                    {showTasks ? 'Hide tasks' : 'Show tasks'}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                className={`overview-action ${
+                  showLeaderboard ? 'is-active' : ''
+                }`}
+                aria-expanded={showLeaderboard}
+                onClick={() =>
+                  setShowLeaderboard(previous => !previous)
+                }
+              >
+                🏆 Leaderboard
+              </button>
+
+              {project.role === 'Owner' && (
+                <>
+                  <button
+                    type="button"
+                    className="overview-action"
+                    onClick={handleOpenEdit}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    className="overview-action is-danger"
+                    onClick={handleDelete}
+                    disabled={loading}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
+
+            </div>
 
           </div>
 
-          <div className="project-dates">
+          <div className="overview-stats">
 
-            <div className="date-box">
-              <span>Start</span>
-
-              <strong>
-                {project.start_date || 'Not set'}
+            <div className="stat-tile">
+              <span className="stat-label">Start</span>
+              <strong className="stat-value">
+                {formatDate(project.start_date)}
               </strong>
             </div>
 
-            <div className="date-box">
-              <span>Due</span>
+            <div className="stat-tile">
+              <span className="stat-label">Due</span>
 
-              <strong>
-                {project.due_date || 'Not set'}
+              <strong className="stat-value">
+                {formatDate(project.due_date)}
               </strong>
+
+              {getDueNote(project.due_date) && (
+                <span
+                  className={`stat-note is-${
+                    getDueNote(project.due_date).tone
+                  }`}
+                >
+                  {getDueNote(project.due_date).text}
+                </span>
+              )}
             </div>
 
-          </div>
-
-          <ProjectProgress
-            projectId={project.project_id}
-            showTasks={showTasks}
-            progressVersion={
-              progressVersion + localProgressVersion
-            }
-          />
-
-          <div className="project-actions">
-
-            {!summaryOnly && (
-              onView ? (
-                <button
-                  type="button"
-                  className="view-project-button"
-                  onClick={() =>
-                    onView(project.project_id)
-                  }
-                >
-                  View Project
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={() =>
-                    setShowTasks(previous => !previous)
-                  }
-                >
-                  {showTasks ? 'Hide tasks' : 'Show tasks'}
-                </button>
-              )
-            )}
-
-            <button
-              type="button"
-              className="teal-button"
-              aria-expanded={showLeaderboard}
-              onClick={() =>
-                setShowLeaderboard(previous => !previous)
+            <ProjectProgress
+              variant="tile"
+              projectId={project.project_id}
+              showTasks={showTasks}
+              progressVersion={
+                progressVersion + localProgressVersion
               }
-            >
-              {showLeaderboard
-                ? 'Hide leaderboard'
-                : 'Show leaderboard'}
-            </button>
-
-            {project.role === 'Owner' && (
-              <>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={handleOpenEdit}
-                >
-                  Edit
-                </button>
-
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={handleDelete}
-                  disabled={loading}
-                >
-                  Delete
-                </button>
-              </>
-            )}
+            />
 
           </div>
 

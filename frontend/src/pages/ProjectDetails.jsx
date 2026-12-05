@@ -61,7 +61,7 @@ export default function ProjectDetails({
           )}
 
           {!taskOpen && (
-          <details className="project-overview">
+          <details className="project-overview" open>
 
             <summary>Project Overview</summary>
 

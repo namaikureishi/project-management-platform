@@ -6,6 +6,7 @@ import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
 import ProjectDashboardCard from './components/ProjectDashboardCard'
 import TaskList from './components/TaskList'
+import Leaderboard from './components/Leaderboard'
 import './App.css'
 
 function App() {
@@ -16,12 +17,17 @@ function App() {
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [showProfile, setShowProfile] = useState(false)
   const [activePage, setActivePage] = useState('projects')
+  const [leaderboardProjectId, setLeaderboardProjectId] = useState(null)
+  const [projectsLoaded, setProjectsLoaded] = useState(false)
 
   const createDialog = useRef(null)
 
   const selectedProject = projects.find(
     project => project.project_id === selectedProjectId
   )
+  const leaderboardProject = projects.find(
+    project => project.project_id === leaderboardProjectId
+  ) ?? projects[0]
   const resetToken = new URLSearchParams(window.location.search).get('token')
   
 
@@ -53,6 +59,7 @@ function App() {
       .catch(() =>
         setError('Unable to retrieve projects')
       )
+      .finally(() => setProjectsLoaded(true))
   }, [user])
 
   async function handleLogout() {
@@ -65,6 +72,8 @@ function App() {
 
       setUser(null)
       setProjects([])
+      setProjectsLoaded(false)
+      setLeaderboardProjectId(null)
       setSelectedProjectId(null)
       setActivePage('projects')
       setShowProfile(false)
@@ -113,6 +122,11 @@ function App() {
 
   function handleShowTasks() {
     setActivePage('tasks')
+    setSelectedProjectId(null)
+  }
+
+  function handleShowLeaderboard() {
+    setActivePage('leaderboard')
     setSelectedProjectId(null)
   }
 
@@ -265,6 +279,30 @@ function App() {
             </svg>
           </button>
 
+          <button
+            type="button"
+            className={`sidebar-button ${activePage === 'leaderboard' ? 'active' : ''}`}
+            title="Leaderboard"
+            aria-label="Leaderboard"
+            aria-current={activePage === 'leaderboard' ? 'page' : undefined}
+            onClick={handleShowLeaderboard}
+          >
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z" />
+              <path d="M7 6H4v2a3 3 0 0 0 3 3h.1M17 6h3v2a3 3 0 0 1-3 3h-.1" />
+            </svg>
+          </button>
+
         </nav>
 
         <div className="sidebar-bottom">
@@ -324,7 +362,43 @@ function App() {
           </p>
         )}
 
-        {activePage === 'tasks' ? (
+        {activePage === 'leaderboard' ? (
+
+          <main className="dashboard-content">
+            <div className="dashboard-heading">
+              <h1>Task Completion Leaderboard</h1>
+
+              {leaderboardProject && (
+                <label>
+                  Project{' '}
+                  <select
+                    className="secondary-button"
+                    value={leaderboardProject.project_id}
+                    onChange={event => setLeaderboardProjectId(Number(event.target.value))}
+                  >
+                    {projects.map(project => (
+                      <option key={project.project_id} value={project.project_id}>
+                        {project.project_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+
+            {leaderboardProject ? (
+              <Leaderboard
+                key={leaderboardProject.project_id}
+                projectId={leaderboardProject.project_id}
+              />
+            ) : !projectsLoaded ? (
+              <p role="status">Loading projects…</p>
+            ) : !error && (
+              <p className="empty-state">No projects to rank yet.</p>
+            )}
+          </main>
+
+        ) : activePage === 'tasks' ? (
 
           <main className="your-tasks-page">
 

@@ -101,6 +101,22 @@
     overflow-wrap: anywhere;
   }
   
+  .task-title-link {
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  
+  .task-title-link:hover {
+    color: #3b82f6;
+  }
+  
   /* Task tags */
   
   .task-tags {
@@ -141,22 +157,26 @@
     color: #b91c1c;
   }
   
-  /* Subtasks */
+  /* Subtask container and toggle */
+  
+  .task-subtasks {
+    padding: 8px 0;
+  }
   
   .subtasks-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     padding: 4px 0;
     border: none;
     background: transparent;
     color: #6b7280;
     font-size: 12px;
+    cursor: pointer;
   }
   
   .subtasks-toggle:hover {
     color: #2563eb;
-  }
-  
-  .task-subtasks input[type="checkbox"] {
-    accent-color: #28b67a;
   }
   
   /* Assignee */
@@ -280,19 +300,4 @@
       align-items: flex-start;
       flex-direction: column;
     }
-  }
-  .task-title-link {
-    background: none;
-    border: none;
-    padding: 0;
-    text-align: left;
-    font-size: inherit;
-    font-weight: inherit;
-    color: inherit;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-  }
-  
-  .task-title-link:hover {
-    color: #3b82f6;
   }

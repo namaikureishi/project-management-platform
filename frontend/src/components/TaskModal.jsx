@@ -1,0 +1,253 @@
+import { useEffect, useRef, useState } from 'react'
+import './TaskModal.css'
+
+const PRIORITIES = ['Low', 'Medium', 'High']
+
+export default function TaskModal({
+  task = null,
+  members = [],
+  canAssign = false,
+  busy = false,
+  error = '',
+  onSubmit,
+  onCancel
+}) {
+  const dialogRef = useRef(null)
+  const [validationError, setValidationError] = useState('')
+
+  const isEditing = Boolean(task)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
+  }, [])
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    setValidationError('')
+
+    const fields = new FormData(event.currentTarget)
+
+    const title = fields.get('title').trim()
+    const startDate = fields.get('start_date') || null
+    const dueDate = fields.get('due_date') || null
+
+    if (!title) {
+      setValidationError('Enter a task name.')
+      return
+    }
+
+    if (startDate && dueDate && dueDate < startDate) {
+      setValidationError(
+        'Due date cannot be earlier than start date.'
+      )
+      return
+    }
+
+    const values = {
+      title,
+      description: fields.get('description').trim(),
+      start_date: startDate,
+      due_date: dueDate,
+      priority: fields.get('priority') || null,
+      category: fields.get('category').trim() || null
+    }
+
+    if (canAssign && fields.has('assignee_id')) {
+      const assigneeId = fields.get('assignee_id')
+        ? Number(fields.get('assignee_id'))
+        : null
+
+      if (!isEditing || assigneeId !== task.assignee_id) {
+        values.assignee_id = assigneeId
+      }
+    }
+
+    onSubmit(values)
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="task-modal"
+      aria-labelledby="task-modal-title"
+      onCancel={event => {
+        event.preventDefault()
+        if (!busy) onCancel()
+      }}
+    >
+      <div className="task-modal-heading">
+        <h2 id="task-modal-title">
+          {isEditing ? 'Edit a Task' : 'Add a Task'}
+        </h2>
+
+        <button
+          type="button"
+          className="task-modal-close"
+          onClick={onCancel}
+          disabled={busy}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+
+      <p className="task-modal-description">
+        Required fields are marked with an asterisk
+        <span className="required-mark">*</span>
+      </p>
+
+      <form onSubmit={handleSubmit}>
+        <fieldset disabled={busy}>
+          <label className="task-modal-field">
+            <span>
+              Task Name<span className="required-mark">*</span>
+            </span>
+
+            <input
+              name="title"
+              defaultValue={task?.title || ''}
+              placeholder="Enter task name"
+              maxLength={200}
+              required
+            />
+          </label>
+
+          <label className="task-modal-field">
+            Description
+
+            <textarea
+              name="description"
+              defaultValue={task?.description || ''}
+              placeholder="Enter task description..."
+              rows={3}
+            />
+          </label>
+
+          <h3 className="task-modal-details-title">
+            Details
+          </h3>
+
+          <div className="task-modal-details">
+
+            {canAssign && (
+              <label className="task-detail-row">
+                <span>Assignee</span>
+
+                <select
+                  name="assignee_id"
+                  defaultValue={task?.assignee_id ?? ''}
+                >
+                  <option value="">Unassigned</option>
+
+                  {task?.assignee_id != null &&
+                    !members.some(member =>
+                      member.user_id === task.assignee_id
+                    ) && (
+                      <option value={task.assignee_id}>
+                        {task.assignee_name || 'Current assignee'}
+                      </option>
+                    )}
+
+                  {members
+                    .filter(member =>
+                      member.role !== 'Viewer' ||
+                      member.user_id === task?.assignee_id
+                    )
+                    .map(member => (
+                      <option
+                        key={member.user_id}
+                        value={member.user_id}
+                      >
+                        {member.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+
+            <label className="task-detail-row">
+              <span>Start date</span>
+
+              <input
+                type="date"
+                name="start_date"
+                defaultValue={task?.start_date || ''}
+              />
+            </label>
+
+            <label className="task-detail-row">
+              <span>Due date</span>
+
+              <input
+                type="date"
+                name="due_date"
+                defaultValue={task?.due_date || ''}
+              />
+            </label>
+
+            <label className="task-detail-row">
+              <span>Priority</span>
+
+              <select
+                name="priority"
+                defaultValue={task?.priority || ''}
+              >
+                <option value="">None</option>
+
+                {PRIORITIES.map(priority => (
+                  <option key={priority} value={priority}>
+                    {priority}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="task-detail-row">
+              <span>Category</span>
+
+              <input
+                name="category"
+                defaultValue={task?.category || ''}
+                placeholder="None"
+                maxLength={50}
+              />
+            </label>
+
+          </div>
+
+          {(validationError || error) && (
+            <p className="task-modal-error" role="alert">
+              {validationError || error}
+            </p>
+          )}
+
+          <div className="task-modal-actions">
+            <button
+              type="button"
+              className="task-modal-cancel"
+              onClick={onCancel}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={busy}
+            >
+              {busy
+                ? 'Saving...'
+                : isEditing
+                  ? 'Save Changes'
+                  : 'Add'}
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </dialog>
+  )
+}

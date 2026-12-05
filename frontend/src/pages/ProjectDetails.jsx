@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import ProjectCard from '../components/ProjectCard'
 import ProjectMembers from '../components/ProjectMembers'
+import TaskList from '../components/TaskList'
 
 export default function ProjectDetails({
   project,
@@ -15,13 +16,9 @@ export default function ProjectDetails({
 
       <button
         className="back-button"
-        onClick={() => {
-          if (showMembers) {
-            setShowMembers(false)
-          } else {
-            onBack()
-          }
-        }}
+        onClick={() =>
+          showMembers ? setShowMembers(false) : onBack()
+        }
       >
         ← {showMembers ? 'Back to Project' : 'Back to Projects'}
       </button>
@@ -35,8 +32,8 @@ export default function ProjectDetails({
         <>
           <div className="details-heading">
             <div>
-              <h1>Project Details</h1>
-              <p>Manage your project, tasks, and team.</p>
+              <h1>Project tasks</h1>
+              <p>{project.project_name}</p>
             </div>
 
             <button
@@ -47,11 +44,23 @@ export default function ProjectDetails({
             </button>
           </div>
 
-          <ProjectCard
-            project={project}
-            onUpdated={onUpdated}
-            onDeleted={onDeleted}
-          />
+          <details className="project-overview">
+            <summary>Project Overview</summary>
+
+            <ProjectCard
+              project={project}
+              onUpdated={onUpdated}
+              onDeleted={onDeleted}
+              summaryOnly
+            />
+          </details>
+
+          <section className="project-task-board">
+            <TaskList 
+                projectId={project.project_id} 
+                role={project.role}
+            />
+          </section>
         </>
       )}
 

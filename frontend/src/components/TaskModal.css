@@ -1,0 +1,222 @@
+.task-modal {
+    width: min(560px, calc(100% - 32px));
+    max-height: 90vh;
+    padding: 32px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    overflow-y: auto;
+  }
+  
+  .task-modal::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+  }
+  
+  .task-modal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  
+  .task-modal-heading h2 {
+    font-size: 23px;
+    font-weight: 650;
+    color: #191532;
+  }
+  
+  .task-modal-close {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #6b7280;
+    padding: 0 5px;
+  }
+  
+  .task-modal-description {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 24px;
+  }
+  
+  .required-mark {
+    color: #dc2626;
+  }
+  
+  .task-modal fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  
+  .task-modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .task-modal input,
+  .task-modal select,
+  .task-modal textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 14px;
+  }
+  
+  .task-modal textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+  
+  .task-modal-details-title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .task-modal-details {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+  }
+  
+  .task-detail-row {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    color: #4b5563;
+  }
+  
+  .task-detail-row input,
+  .task-detail-row select {
+    font-size: 13px;
+    min-width: 0;
+  }
+  
+  .task-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  
+  .task-modal-cancel {
+    background: transparent;
+    border: none;
+    padding: 10px 14px;
+    color: #2563eb;
+    font-weight: 500;
+  }
+  
+  .task-modal-error {
+    padding: 12px;
+    background: #fef2f2;
+    color: #dc2626;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  
+  @media (max-width: 600px) {
+    .task-modal {
+      padding: 20px;
+    }
+  
+    .task-detail-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+  /* Delete task confirmation */
+
+.delete-task-modal {
+    width: min(400px, calc(100% - 32px));
+    padding: 26px;
+    border: none;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  }
+  
+  .delete-task-modal::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+  }
+  
+  .delete-modal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  
+  .delete-modal-heading h2 {
+    font-size: 22px;
+    font-weight: 650;
+  }
+  
+  .delete-warning-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #ef4444;
+  }
+  
+  .delete-modal-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #6b7280;
+    margin-bottom: 24px;
+    overflow-wrap: anywhere;
+  }
+  
+  .delete-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .confirm-delete-button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #ef4444;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  
+  .confirm-delete-button:hover:not(:disabled) {
+    background: #dc2626;
+  }
+  
+  .delete-cancel-button {
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+  }
+  
+  .delete-cancel-button:hover:not(:disabled) {
+    background: #f3f4f6;
+    border-radius: 6px;
+  }

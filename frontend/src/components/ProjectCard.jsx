@@ -6,14 +6,24 @@ export default function ProjectCard({
   project,
   onUpdated,
   onDeleted,
-  onView
+  onView,
+  summaryOnly = false
 }) {
   const [editing, setEditing] = useState(false)
-  const [showTasks, setShowTasks] = useState(!onView)
+  const [showTasks, setShowTasks] = useState(
+    !onView && !summaryOnly
+  )
+
   const [name, setName] = useState(project.project_name)
-  const [description, setDescription] = useState(project.description || '')
-  const [startDate, setStartDate] = useState(project.start_date || '')
-  const [dueDate, setDueDate] = useState(project.due_date || '')
+  const [description, setDescription] = useState(
+    project.description || ''
+  )
+  const [startDate, setStartDate] = useState(
+    project.start_date || ''
+  )
+  const [dueDate, setDueDate] = useState(
+    project.due_date || ''
+  )
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -88,132 +98,193 @@ export default function ProjectCard({
     }
   }
 
+  function handleEdit() {
+    setName(project.project_name)
+    setDescription(project.description || '')
+    setStartDate(project.start_date || '')
+    setDueDate(project.due_date || '')
+    setError('')
+    setEditing(true)
+  }
+
   return (
     <div className="project-card">
+
       {editing ? (
-        <form onSubmit={handleUpdate}>
-          <input
-            aria-label="Project name"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            required
-            maxLength={200}
-          />
+        <form
+          className="create-project-form project-edit-form"
+          onSubmit={handleUpdate}
+        >
+          <div className="form-field">
+            <label htmlFor={`name-${project.project_id}`}>
+              Project Name
+            </label>
 
-          <textarea
-            aria-label="Project description"
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-          />
+            <input
+              id={`name-${project.project_id}`}
+              value={name}
+              onChange={e => setName(e.target.value)}
+              required
+              maxLength={200}
+            />
+          </div>
 
-          <div>
-            <label>
-              Start Date
+          <div className="form-field">
+            <label htmlFor={`description-${project.project_id}`}>
+              Description
+            </label>
+
+            <textarea
+              id={`description-${project.project_id}`}
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              rows={3}
+            />
+          </div>
+
+          <div className="project-dates">
+            <div className="form-field">
+              <label htmlFor={`start-${project.project_id}`}>
+                Start Date
+              </label>
+
               <input
+                id={`start-${project.project_id}`}
                 type="date"
                 value={startDate}
                 onChange={e => setStartDate(e.target.value)}
               />
-            </label>
-          </div>
+            </div>
 
-          <div>
-            <label>
-              Due Date
+            <div className="form-field">
+              <label htmlFor={`due-${project.project_id}`}>
+                Due Date
+              </label>
+
               <input
+                id={`due-${project.project_id}`}
                 type="date"
                 value={dueDate}
                 min={startDate || undefined}
                 onChange={e => setDueDate(e.target.value)}
               />
-            </label>
+            </div>
           </div>
 
-          <button type="submit" disabled={loading}>
-            Save
-          </button>
+          <div className="form-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={loading}
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </button>
 
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => setEditing(false)}
-          >
-            Cancel
-          </button>
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={loading || !name.trim()}
+            >
+              {loading ? 'Saving...' : 'Save'}
+            </button>
+          </div>
         </form>
       ) : (
         <>
-<div className="project-card-header">
-  <div>
-    <h3>{project.project_name}</h3>
+          <div className="project-card-header">
+            <div>
+              <h3>{project.project_name}</h3>
 
-    <p className="project-description">
-      {project.description || 'No description'}
-    </p>
-  </div>
+              <p className="project-description">
+                {project.description || 'No description'}
+              </p>
+            </div>
 
-  <span className={`role-badge role-${project.role.toLowerCase()}`}>
-    {project.role}
-  </span>
-</div>
+            <span
+              className={`role-badge role-${project.role.toLowerCase()}`}
+            >
+              {project.role}
+            </span>
+          </div>
 
-<div className="project-dates">
-  <div className="date-box">
-    <span>Start</span>
-    <strong>{project.start_date || 'Not set'}</strong>
-  </div>
+          <div className="project-dates">
+            <div className="date-box">
+              <span>Start</span>
+              <strong>
+                {project.start_date || 'Not set'}
+              </strong>
+            </div>
 
-  <div className="date-box">
-    <span>Due</span>
-    <strong>{project.due_date || 'Not set'}</strong>
-  </div>
-</div>
-          <ProjectProgress
-            projectId={project.project_id}
-            showTasks={showTasks}
-          />
+            <div className="date-box">
+              <span>Due</span>
+              <strong>
+                {project.due_date || 'Not set'}
+              </strong>
+            </div>
+          </div>
 
-          {onView ? (
-            <button
-            className="view-project-button"
-            onClick={() => onView(project.project_id)}
-          >
-            View Project
-          </button>
-          ) : (
-          <button
-            className="primary-button"
-            onClick={() => setShowTasks(previous => !previous)}
-          >
-            {showTasks ? 'Hide tasks' : 'Show tasks'}
-          </button>
-          )}
+          <div className="project-progress-summary">
+            <ProjectProgress
+              projectId={project.project_id}
+              showTasks={showTasks}
+            />
+          </div>
 
-          {project.role === 'Owner' && (
-            <>
-              <button onClick={() => {
-                setName(project.project_name)
-                setDescription(project.description || '')
-                setStartDate(project.start_date || '')
-                setDueDate(project.due_date || '')
-                setEditing(true)
-              }}>
-                Edit
+          <div className="project-card-actions">
+
+            {onView ? (
+              <button
+                className="view-project-button"
+                onClick={() => onView(project.project_id)}
+              >
+                View Project
               </button>
-
-              <button onClick={handleDelete} disabled={loading}>
-                Delete
+            ) : !summaryOnly ? (
+              <button
+                className="primary-button"
+                onClick={() =>
+                  setShowTasks(previous => !previous)
+                }
+              >
+                {showTasks ? 'Hide tasks' : 'Show tasks'}
               </button>
-            </>
-          )}
+            ) : null}
 
-          {showTasks && <TaskList projectId={project.project_id} />}
+            {project.role === 'Owner' && (
+              <>
+                <button
+                  className="edit-project-button"
+                  onClick={handleEdit}
+                  disabled={loading}
+                >
+                  Edit Project
+                </button>
+
+                <button
+                  className="delete-project-button"
+                  onClick={handleDelete}
+                  disabled={loading}
+                >
+                  Delete Project
+                </button>
+              </>
+            )}
+
+          </div>
+
+          {showTasks && !summaryOnly && (
+            <TaskList projectId={project.project_id} />
+          )}
         </>
       )}
 
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
-
-      {error && <p>{error}</p>}
     </div>
   )
 }

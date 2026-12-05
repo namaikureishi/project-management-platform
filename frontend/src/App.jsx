@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import Auth from './pages/Auth'
+import NewPassword from './pages/NewPassword'
+import Profile from './pages/Profile'
 import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
 import ProjectDashboardCard from './components/ProjectDashboardCard'
@@ -12,6 +14,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const [showProfile, setShowProfile] = useState(false)
   const [activePage, setActivePage] = useState('projects')
 
   const createDialog = useRef(null)
@@ -19,6 +22,8 @@ function App() {
   const selectedProject = projects.find(
     project => project.project_id === selectedProjectId
   )
+  const resetToken = new URLSearchParams(window.location.search).get('token')
+  
 
   // Check for an existing login session
   useEffect(() => {
@@ -62,6 +67,7 @@ function App() {
       setProjects([])
       setSelectedProjectId(null)
       setActivePage('projects')
+      setShowProfile(false)
       setError('')
     } catch {
       setError('Unable to log out')
@@ -110,6 +116,15 @@ function App() {
     setSelectedProjectId(null)
   }
 
+  if (resetToken) {
+    return (
+      <NewPassword
+        token={resetToken}
+        onBack={() => window.location.replace('/')}
+      />
+    )
+  }
+
   if (loading) {
     return (
       <p className="loading-screen">
@@ -127,10 +142,20 @@ function App() {
           onLogin={user => {
             setError('')
             setActivePage('projects')
+            setShowProfile(false)
             setUser(user)
           }}
         />
       </>
+    )
+  }
+  if (showProfile) {
+    return (
+      <Profile
+        user={user}
+        onUpdated={setUser}
+        onBack={() => setShowProfile(false)}
+      />
     )
   }
 
@@ -281,6 +306,14 @@ function App() {
             <div className="user-avatar">
               {initials}
             </div>
+
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setShowProfile(true)}
+            >
+              My Profile
+            </button>
 
           </div>
         </header>

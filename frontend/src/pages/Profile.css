@@ -1,0 +1,244 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@400;500;600&display=swap');
+
+#root:has(.profile-page) {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.profile-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  font-family: 'Nunito', sans-serif;
+  color: #365779;
+  background:
+    radial-gradient(circle at 15% 20%, #ffffff 0%, transparent 25%),
+    radial-gradient(circle at 85% 80%, #c7f5e4 0%, transparent 35%),
+    linear-gradient(135deg, #c7dfff, #edf5ff, #d6f5ed);
+}
+
+.profile-window {
+  width: 100%;
+  max-width: 620px;
+  background: #f8fbff;
+  border: 2px solid #8eb5e5;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 8px 8px 0 #a9c8ed,
+              0 20px 50px #7298c533;
+}
+
+.profile-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: linear-gradient(#d7eaff, #a6c9f3);
+  border-bottom: 2px solid #8eb5e5;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 19px;
+  color: #345d91;
+}
+
+.profile-title-bar button {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  background: #fff0f5;
+  color: #b76a89;
+  border: 1px solid #d8a5bc;
+  border-radius: 5px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.profile-content {
+  padding: 28px 36px;
+}
+
+.profile-back {
+  display: block;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #648ab8;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile-heading {
+  text-align: center;
+  margin: 20px 0 28px;
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c4dfff, #d6f7ec);
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #a6c5e9;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 32px;
+  color: #527eb5;
+}
+
+.profile-heading h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 34px;
+  font-weight: 500;
+  color: #527eb5;
+  margin: 8px 0;
+}
+
+.profile-heading p {
+  color: #8299b5;
+  font-size: 14px;
+  margin: 0;
+}
+
+.profile-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  text-align: left;
+}
+
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #52749e;
+}
+
+.profile-form label:nth-child(5),
+.profile-form label:nth-child(6) {
+  grid-column: 1 / -1;
+}
+
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background: #ffffff;
+  border: 1.5px solid #bfd5ef;
+  border-radius: 8px;
+  color: #365779;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.profile-form input:focus,
+.profile-form textarea:focus {
+  border-color: #79a7df;
+  box-shadow: 0 0 0 3px #dcecff;
+}
+
+.profile-form input::placeholder,
+.profile-form textarea::placeholder {
+  color: #a2b3c8;
+}
+
+.profile-form textarea {
+  resize: vertical;
+}
+
+.profile-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.profile-save,
+.profile-cancel {
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.profile-save {
+  background: linear-gradient(#c9e2ff, #9bc4f3);
+  border: 1.5px solid #86afe0;
+  color: #345d91;
+  box-shadow: 0 3px 0 #86afe0;
+}
+
+.profile-save:hover {
+  background: #d9ebff;
+}
+
+.profile-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-cancel {
+  background: #ffffff;
+  border: 1.5px solid #c6d9ef;
+  color: #8299b5;
+}
+
+.profile-error,
+.profile-success {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.profile-error {
+  background: #fff0f3;
+  color: #b65f79;
+  border: 1px solid #efbdcd;
+}
+
+.profile-success {
+  background: #e3f8ef;
+  color: #43866d;
+  border: 1px solid #a9ddc7;
+}
+
+.profile-status-bar {
+  padding: 9px 16px;
+  background: #e5effb;
+  border-top: 1px solid #c4d9ef;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 13px;
+  color: #7896ba;
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .profile-content {
+    padding: 24px 20px;
+  }
+
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-actions {
+    justify-content: center;
+  }
+}

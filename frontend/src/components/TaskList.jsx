@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SubtaskList from './SubtaskList'
 import TaskModal from './TaskModal'
 import DeleteTaskModal from './DeleteTaskModal'
@@ -15,10 +15,11 @@ const COLUMNS = [
   { label: 'DONE', statuses: ['Done'] }
 ]
 
-async function request(url, { method = 'GET', body, signal } = {}) {
+async function request(url, { method = 'GET', body, signal, cache } = {}) {
   const response = await fetch(url, {
     method,
     signal,
+    cache,
     ...(body !== undefined && {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -44,6 +45,7 @@ function TaskList({
   onTasksChanged
 }) {
   const [tasks, setTasks] = useState([])
+  const subtaskRefreshes = useRef(new Map())
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -435,22 +437,68 @@ function TaskList({
     }
   }
 
-  // Update subtask completion counts
+  // Refresh the parent task after a subtask change.
 
-  function handleSubtasksChange(taskId, subtasks) {
+  async function handleSubtasksChange(taskId, subtasks) {
+    const refreshToken = Symbol()
+    subtaskRefreshes.current.set(taskId, refreshToken)
+
+    // The subtask mutation has succeeded. Update the board immediately,
+    // then reconcile with the authoritative status returned by Flask.
+    const total = subtasks.length
+    const done = subtasks.filter(subtask => subtask.is_completed).length
+
     setTasks(previous =>
-      previous.map(task =>
-        task.task_id === taskId
-          ? {
-              ...task,
-              subtask_total: subtasks.length,
-              subtask_done: subtasks.filter(
-                subtask => subtask.is_completed
-              ).length
-            }
-          : task
-      )
+      previous.map(task => {
+        if (task.task_id !== taskId) return task
+
+        const progressChanged =
+          total !== (task.subtask_total ?? 0) ||
+          done !== (task.subtask_done ?? 0)
+
+        let status = task.status
+
+        // A rename or deleting the last subtask keeps the existing status.
+        if (total > 0 && progressChanged) {
+          status = done === total
+            ? 'Done'
+            : done > 0
+              ? 'In Progress'
+              : 'To Do'
+        }
+
+        return {
+          ...task,
+          status,
+          subtask_total: total,
+          subtask_done: done
+        }
+      })
     )
+
+    setError('')
+
+    try {
+      const updated = await request(`/api/tasks/${taskId}`, {
+        cache: 'no-store'
+      })
+
+      // Ignore older responses if another subtask has changed.
+      if (subtaskRefreshes.current.get(taskId) !== refreshToken) {
+        return
+      }
+
+      replaceTask(updated)
+      onTasksChanged?.()
+    } catch (error) {
+      if (subtaskRefreshes.current.get(taskId) === refreshToken) {
+        setError(error.message)
+      }
+    } finally {
+      if (subtaskRefreshes.current.get(taskId) === refreshToken) {
+        subtaskRefreshes.current.delete(taskId)
+      }
+    }
   }
 
   // Task details navigation

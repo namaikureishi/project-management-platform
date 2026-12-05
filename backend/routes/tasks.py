@@ -547,6 +547,52 @@ def delete_task(cursor, user_id, task_id):
 
 # --------------------------------------------------------------- subtasks
 
+def lock_task_for_subtask_change(cursor, task_id):
+    """Serialize subtask changes for the same parent task."""
+    cursor.execute(
+        "SELECT task_id FROM Task WHERE task_id = %s FOR UPDATE",
+        (task_id,),
+    )
+    if cursor.fetchone() is None:
+        raise ApiError("Task not found", 404)
+
+
+def sync_task_status_from_subtasks(cursor, task_id):
+    """Update the parent status and completion time from its subtasks."""
+    cursor.execute(
+        "SELECT is_completed FROM Subtask WHERE task_id = %s FOR UPDATE",
+        (task_id,),
+    )
+    subtasks = cursor.fetchall()
+
+    # Tasks without subtasks retain their manually selected status.
+    if not subtasks:
+        return
+
+    completed = sum(bool(subtask["is_completed"]) for subtask in subtasks)
+    if completed == len(subtasks):
+        status = "Done"
+    elif completed > 0:
+        status = "In Progress"
+    else:
+        status = "To Do"
+
+    # Keep the original completion time if already done; clear it on reopening.
+    cursor.execute(
+        """
+        UPDATE Task
+        SET status = %s,
+            completed_at = CASE
+                WHEN %s = 'Done'
+                    THEN COALESCE(completed_at, CURRENT_TIMESTAMP)
+                ELSE NULL
+            END
+        WHERE task_id = %s
+        """,
+        (status, status, task_id),
+    )
+
+
 def get_subtask(cursor, task_id, subtask_id):
     cursor.execute(
         "SELECT subtask_id, task_id, title, created_at, is_completed "
@@ -563,18 +609,22 @@ def get_subtask(cursor, task_id, subtask_id):
 @db_route
 def create_subtask(cursor, user_id, task_id):
     load_editable_task(cursor, user_id, task_id)
+    lock_task_for_subtask_change(cursor, task_id)
     title = clean_text(get_json().get("title"), "title", 200, required=True)
     # subtask_id is AUTO_INCREMENT; lastrowid returns the generated value.
     cursor.execute(
         "INSERT INTO Subtask (task_id, title) VALUES (%s, %s)", (task_id, title)
     )
-    return jsonify(get_subtask(cursor, task_id, cursor.lastrowid)), 201
+    subtask_id = cursor.lastrowid
+    sync_task_status_from_subtasks(cursor, task_id)
+    return jsonify(get_subtask(cursor, task_id, subtask_id)), 201
 
 
 @tasks_bp.patch("/api/tasks/<int:task_id>/subtasks/<int:subtask_id>")
 @db_route
 def update_subtask(cursor, user_id, task_id, subtask_id):
     load_editable_task(cursor, user_id, task_id)
+    lock_task_for_subtask_change(cursor, task_id)
     get_subtask(cursor, task_id, subtask_id)  # 404 if missing
     data = get_json()
 
@@ -595,6 +645,8 @@ def update_subtask(cursor, user_id, task_id, subtask_id):
         "WHERE task_id = %s AND subtask_id = %s",
         params + [task_id, subtask_id],
     )
+    if "is_completed" in data:
+        sync_task_status_from_subtasks(cursor, task_id)
     return jsonify(get_subtask(cursor, task_id, subtask_id))
 
 
@@ -602,11 +654,13 @@ def update_subtask(cursor, user_id, task_id, subtask_id):
 @db_route
 def delete_subtask(cursor, user_id, task_id, subtask_id):
     load_editable_task(cursor, user_id, task_id)
+    lock_task_for_subtask_change(cursor, task_id)
     get_subtask(cursor, task_id, subtask_id)  # 404 if missing
     cursor.execute(
         "DELETE FROM Subtask WHERE task_id = %s AND subtask_id = %s",
         (task_id, subtask_id),
     )
+    sync_task_status_from_subtasks(cursor, task_id)
     return jsonify({"message": "Subtask deleted"})
 
 

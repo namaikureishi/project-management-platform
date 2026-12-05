@@ -614,7 +614,7 @@ function TaskList({
       {selectedTask ? (
 
         <TaskDetails
-          key={selectedTask.task_id}
+          key={`task-${selectedTask.task_id}`}
           task={selectedTask}
           busy={taskActionsDisabled}
           onBack={handleBackToTasks}
@@ -988,7 +988,7 @@ function TaskList({
 
       {editingTask && (
         <TaskModal
-          key={editingTask.task_id}
+          key={`edit-${editingTask.task_id}`}
           task={editingTask}
           members={members}
           canAssign={editingTask.permissions.can_manage}

@@ -40,7 +40,8 @@ function TaskList({
   projectId,
   role,
   projects,
-  currentUserId
+  currentUserId,
+  onTasksChanged
 }) {
   const [tasks, setTasks] = useState([])
   const [error, setError] = useState('')
@@ -88,7 +89,7 @@ function TaskList({
     creationRole === 'Owner' ||
     creationRole === 'Manager'
 
-  // Retrieve project tasks or personal dashboard tasks
+  // Retrieve tasks
 
   useEffect(() => {
     const controller = new AbortController()
@@ -128,6 +129,7 @@ function TaskList({
               'The task API must return assignee_id.'
             )
           }
+
         } else {
           data = await request(`${projectUrl}/tasks`, {
             signal: controller.signal
@@ -138,6 +140,7 @@ function TaskList({
           setTasks(data)
           setError('')
         }
+
       } catch (error) {
         if (!controller.signal.aborted) {
           setError(error.message)
@@ -152,6 +155,7 @@ function TaskList({
     loadTasks()
 
     return () => controller.abort()
+
   }, [projectUrl, isDashboard, projects, currentUserId])
 
   function replaceTask(updated) {
@@ -199,6 +203,7 @@ function TaskList({
       }
 
       setCreatingTask(true)
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -206,7 +211,7 @@ function TaskList({
     }
   }
 
-  // Change the project inside the Add Task modal
+  // Change project inside the Add Task modal
 
   async function handleChangeCreationProject(newProjectId) {
     const project = availableProjects.find(
@@ -230,6 +235,7 @@ function TaskList({
 
       setMembers(projectMembers)
       setCreateProjectId(String(project.project_id))
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -267,6 +273,10 @@ function TaskList({
       setPriorityFilter('')
       setProjectFilter('')
       setCreatingTask(false)
+
+      // Automatically update project progress
+      onTasksChanged?.()
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -290,6 +300,10 @@ function TaskList({
       )
 
       replaceTask(updated)
+
+      // Automatically update project progress
+      onTasksChanged?.()
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -323,6 +337,10 @@ function TaskList({
       )
 
       setDeletingTask(null)
+
+      // Automatically update project progress
+      onTasksChanged?.()
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -362,6 +380,7 @@ function TaskList({
 
       setMembers(projectMembers)
       setEditingTask(task)
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -397,12 +416,18 @@ function TaskList({
           ? updated.assignee_id
           : values.assignee_id
 
-        if (String(assigneeId) !== String(currentUserId)) {
+        if (
+          String(assigneeId) !== String(currentUserId)
+        ) {
           setSelectedTaskId(null)
         }
       }
 
       setEditingTask(null)
+
+      // Automatically update project progress
+      onTasksChanged?.()
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -461,7 +486,7 @@ function TaskList({
     Boolean(deletingTask) ||
     showInvite
 
-  // Show only personally assigned tasks on Your Tasks
+  // Show personally assigned tasks on Your Tasks
 
   const assignedTasks = tasks.filter(task =>
     !isDashboard || (
@@ -471,7 +496,7 @@ function TaskList({
     )
   )
 
-  // Apply priority filter, project filter, and sorting
+  // Project filtering, priority filtering, and sorting
 
   const visibleTasks = assignedTasks
     .filter(task =>
@@ -582,10 +607,7 @@ function TaskList({
                 </option>
 
                 {PRIORITIES.map(priority => (
-                  <option
-                    key={priority}
-                    value={priority}
-                  >
+                  <option key={priority} value={priority}>
                     {priority}
                   </option>
                 ))}
@@ -835,7 +857,6 @@ function TaskList({
                               )
                             }
                           >
-
                             {STATUSES.map(status => (
                               <option
                                 key={status}
@@ -844,7 +865,6 @@ function TaskList({
                                 {status}
                               </option>
                             ))}
-
                           </select>
 
                           <button

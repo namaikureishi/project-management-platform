@@ -10,6 +10,7 @@ export default function ProjectDetails({
   onBack
 }) {
   const [showMembers, setShowMembers] = useState(false)
+  const [progressVersion, setProgressVersion] = useState(0)
 
   return (
     <main className="project-details-page">
@@ -61,6 +62,7 @@ export default function ProjectDetails({
               project={project}
               onUpdated={onUpdated}
               onDeleted={onDeleted}
+              progressVersion={progressVersion}
               summaryOnly
             />
 
@@ -72,6 +74,9 @@ export default function ProjectDetails({
               key={project.project_id}
               projectId={project.project_id}
               role={project.role}
+              onTasksChanged={() =>
+                setProgressVersion(previous => previous + 1)
+              }
             />
 
           </section>

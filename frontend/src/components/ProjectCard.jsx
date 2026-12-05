@@ -7,32 +7,41 @@ export default function ProjectCard({
   onUpdated,
   onDeleted,
   onView,
-  summaryOnly = false
+  summaryOnly = false,
+  progressVersion = 0
 }) {
   const [editing, setEditing] = useState(false)
+
   const [showTasks, setShowTasks] = useState(
     !onView && !summaryOnly
   )
 
   const [name, setName] = useState(project.project_name)
+
   const [description, setDescription] = useState(
     project.description || ''
   )
+
   const [startDate, setStartDate] = useState(
     project.start_date || ''
   )
+
   const [dueDate, setDueDate] = useState(
     project.due_date || ''
   )
+
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [localProgressVersion, setLocalProgressVersion] = useState(0)
 
-  async function handleUpdate(e) {
-    e.preventDefault()
+  async function handleUpdate(event) {
+    event.preventDefault()
     setError('')
 
     if (startDate && dueDate && dueDate < startDate) {
-      setError('Due date cannot be earlier than start date')
+      setError(
+        'Due date cannot be earlier than start date'
+      )
       return
     }
 
@@ -58,11 +67,14 @@ export default function ProjectCard({
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Unable to update project')
+        throw new Error(
+          data.error || 'Unable to update project'
+        )
       }
 
       onUpdated(data)
       setEditing(false)
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -81,16 +93,21 @@ export default function ProjectCard({
     try {
       const response = await fetch(
         `/api/projects/${project.project_id}`,
-        { method: 'DELETE' }
+        {
+          method: 'DELETE'
+        }
       )
 
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Unable to delete project')
+        throw new Error(
+          data.error || 'Unable to delete project'
+        )
       }
 
       onDeleted(project.project_id)
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -98,7 +115,7 @@ export default function ProjectCard({
     }
   }
 
-  function handleEdit() {
+  function handleOpenEdit() {
     setName(project.project_name)
     setDescription(project.description || '')
     setStartDate(project.start_date || '')
@@ -111,72 +128,71 @@ export default function ProjectCard({
     <div className="project-card">
 
       {editing ? (
+
         <form
-          className="create-project-form project-edit-form"
+          className="create-project-form"
           onSubmit={handleUpdate}
         >
-          <div className="form-field">
-            <label htmlFor={`name-${project.project_id}`}>
-              Project Name
-            </label>
+
+          <label className="form-field">
+            Project Name
 
             <input
-              id={`name-${project.project_id}`}
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={event =>
+                setName(event.target.value)
+              }
               required
               maxLength={200}
             />
-          </div>
+          </label>
 
-          <div className="form-field">
-            <label htmlFor={`description-${project.project_id}`}>
-              Description
-            </label>
+          <label className="form-field">
+            Description
 
             <textarea
-              id={`description-${project.project_id}`}
               value={description}
-              onChange={e => setDescription(e.target.value)}
-              rows={3}
+              onChange={event =>
+                setDescription(event.target.value)
+              }
             />
-          </div>
+          </label>
 
-          <div className="project-dates">
-            <div className="form-field">
-              <label htmlFor={`start-${project.project_id}`}>
-                Start Date
-              </label>
+          <label className="form-field">
+            Start Date
 
-              <input
-                id={`start-${project.project_id}`}
-                type="date"
-                value={startDate}
-                onChange={e => setStartDate(e.target.value)}
-              />
-            </div>
+            <input
+              type="date"
+              value={startDate}
+              onChange={event =>
+                setStartDate(event.target.value)
+              }
+            />
+          </label>
 
-            <div className="form-field">
-              <label htmlFor={`due-${project.project_id}`}>
-                Due Date
-              </label>
+          <label className="form-field">
+            Due Date
 
-              <input
-                id={`due-${project.project_id}`}
-                type="date"
-                value={dueDate}
-                min={startDate || undefined}
-                onChange={e => setDueDate(e.target.value)}
-              />
-            </div>
-          </div>
+            <input
+              type="date"
+              value={dueDate}
+              min={startDate || undefined}
+              onChange={event =>
+                setDueDate(event.target.value)
+              }
+            />
+          </label>
 
           <div className="form-actions">
+
             <button
               type="button"
               className="secondary-button"
               disabled={loading}
-              onClick={() => setEditing(false)}
+              onClick={() => {
+                setEditing(false)
+                setError('')
+              }}
             >
               Cancel
             </button>
@@ -184,15 +200,19 @@ export default function ProjectCard({
             <button
               type="submit"
               className="primary-button"
-              disabled={loading || !name.trim()}
+              disabled={loading}
             >
               {loading ? 'Saving...' : 'Save'}
             </button>
+
           </div>
         </form>
+
       ) : (
+
         <>
           <div className="project-card-header">
+
             <div>
               <h3>{project.project_name}</h3>
 
@@ -206,11 +226,14 @@ export default function ProjectCard({
             >
               {project.role}
             </span>
+
           </div>
 
           <div className="project-dates">
+
             <div className="date-box">
               <span>Start</span>
+
               <strong>
                 {project.start_date || 'Not set'}
               </strong>
@@ -218,65 +241,87 @@ export default function ProjectCard({
 
             <div className="date-box">
               <span>Due</span>
+
               <strong>
                 {project.due_date || 'Not set'}
               </strong>
             </div>
-          </div>
-
-          <div className="project-progress-summary">
-            <ProjectProgress
-              projectId={project.project_id}
-              showTasks={showTasks}
-            />
-          </div>
-
-          <div className="project-card-actions">
-
-            {onView ? (
-              <button
-                className="view-project-button"
-                onClick={() => onView(project.project_id)}
-              >
-                View Project
-              </button>
-            ) : !summaryOnly ? (
-              <button
-                className="primary-button"
-                onClick={() =>
-                  setShowTasks(previous => !previous)
-                }
-              >
-                {showTasks ? 'Hide tasks' : 'Show tasks'}
-              </button>
-            ) : null}
-
-            {project.role === 'Owner' && (
-              <>
-                <button
-                  className="edit-project-button"
-                  onClick={handleEdit}
-                  disabled={loading}
-                >
-                  Edit Project
-                </button>
-
-                <button
-                  className="delete-project-button"
-                  onClick={handleDelete}
-                  disabled={loading}
-                >
-                  Delete Project
-                </button>
-              </>
-            )}
 
           </div>
+
+          <ProjectProgress
+            projectId={project.project_id}
+            showTasks={showTasks}
+            progressVersion={
+              progressVersion + localProgressVersion
+            }
+          />
+
+          {(!summaryOnly || project.role === 'Owner') && (
+            <div className="project-actions">
+
+              {!summaryOnly && (
+                onView ? (
+                  <button
+                    type="button"
+                    className="view-project-button"
+                    onClick={() =>
+                      onView(project.project_id)
+                    }
+                  >
+                    View Project
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() =>
+                      setShowTasks(previous => !previous)
+                    }
+                  >
+                    {showTasks ? 'Hide tasks' : 'Show tasks'}
+                  </button>
+                )
+              )}
+
+              {project.role === 'Owner' && (
+                <>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleOpenEdit}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleDelete}
+                    disabled={loading}
+                  >
+                    Delete
+                  </button>
+
+                </>
+              )}
+
+            </div>
+          )}
 
           {showTasks && !summaryOnly && (
-            <TaskList projectId={project.project_id} />
+            <TaskList
+              projectId={project.project_id}
+              role={project.role}
+              onTasksChanged={() =>
+                setLocalProgressVersion(previous => previous + 1)
+              }
+            />
           )}
+
         </>
+
       )}
 
       {error && (

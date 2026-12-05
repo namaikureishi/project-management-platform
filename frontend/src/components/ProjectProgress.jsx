@@ -4,7 +4,8 @@ export default function ProjectProgress({
   projectId,
   showTasks,
   compact = false,
-  onProgress
+  onProgress,
+  progressVersion = 0
 }) {
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState('')
@@ -18,33 +19,52 @@ export default function ProjectProgress({
     })
       .then(response => {
         if (!response.ok) {
-          throw new Error('Unable to retrieve project progress')
+          throw new Error(
+            'Unable to retrieve project progress'
+          )
         }
 
         return response.json()
       })
       .then(data => {
-        setProgress(data)
-        setError('')
-        onProgress?.(data)
+        if (!controller.signal.aborted) {
+          setProgress(data)
+          setError('')
+          onProgress?.(data)
+        }
       })
       .catch(error => {
         if (error.name !== 'AbortError') {
           setError(error.message)
-          onProgress?.(null)
         }
       })
 
     return () => controller.abort()
-  }, [projectId, showTasks, refreshKey, onProgress])
+
+  }, [
+    projectId,
+    showTasks,
+    refreshKey,
+    onProgress,
+    progressVersion
+  ])
 
   if (error) {
     return (
-      <div>
-        <p>{error}</p>
-        <button onClick={() => setRefreshKey(previous => previous + 1)}>
+      <div className="project-progress">
+
+        <p role="alert">{error}</p>
+
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() =>
+            setRefreshKey(previous => previous + 1)
+          }
+        >
           Retry
         </button>
+
       </div>
     )
   }
@@ -55,11 +75,16 @@ export default function ProjectProgress({
 
   if (compact) {
     return (
-      <section className="compact-progress">
+      <section className="project-progress compact-progress">
 
         <div className="progress-heading">
+
           <span>Progress</span>
-          <strong>{progress.progress}%</strong>
+
+          <strong>
+            {progress.progress}%
+          </strong>
+
         </div>
 
         <progress
@@ -68,7 +93,7 @@ export default function ProjectProgress({
           aria-label="Project completion"
         />
 
-        <p className="progress-summary">
+        <p>
           {progress.completed_tasks} of {progress.total_tasks} tasks completed
         </p>
 
@@ -78,6 +103,7 @@ export default function ProjectProgress({
 
   return (
     <section className="project-progress">
+
       <h3>Project Progress</h3>
 
       <progress
@@ -92,14 +118,10 @@ export default function ProjectProgress({
         {progress.completed_tasks} of {progress.total_tasks} tasks completed
       </p>
 
-      <p>{progress.remaining_tasks} tasks remaining</p>
+      <p>
+        {progress.remaining_tasks} tasks remaining
+      </p>
 
-      <button
-        className="refresh-progress-button"
-        onClick={() => setRefreshKey(previous => previous + 1)}
-      >
-        Refresh Progress
-      </button>
     </section>
   )
 }

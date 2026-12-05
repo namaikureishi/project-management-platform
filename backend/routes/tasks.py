@@ -1,8 +1,14 @@
+import os
+from io import BytesIO
+from mimetypes import guess_type
 from datetime import date, datetime
 from decimal import Decimal
 from functools import wraps
+from uuid import uuid4
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, current_app, jsonify, request, send_file, session
+from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.utils import secure_filename
 
 from db import get_connection
 
@@ -260,6 +266,15 @@ def attach_labels(cursor, tasks):
         task["labels"] = by_task.get(task["task_id"], [])
 
 
+def task_attachments(cursor, task_id):
+    cursor.execute(
+        "SELECT attachment_id, file_type, file_url, created_at "
+        "FROM Attachment WHERE task_id = %s ORDER BY attachment_id",
+        (task_id,),
+    )
+    return [clean(row) for row in cursor.fetchall()]
+
+
 def full_task(cursor, user_id, task_id):
     """Task + labels + subtasks + attachments + what the viewer may do."""
     task, role = load_task(cursor, user_id, task_id)
@@ -273,12 +288,7 @@ def full_task(cursor, user_id, task_id):
     )
     result["subtasks"] = [clean_subtask(r) for r in cursor.fetchall()]
 
-    cursor.execute(
-        "SELECT attachment_id, file_type, file_url, created_at "
-        "FROM Attachment WHERE task_id = %s ORDER BY attachment_id",
-        (task_id,),
-    )
-    result["attachments"] = [clean(r) for r in cursor.fetchall()]
+    result["attachments"] = task_attachments(cursor, task_id)
 
     result["permissions"] = {
         "role": role,
@@ -831,3 +841,187 @@ def stop_time_entry(cursor, user_id, task_id, entry_id):
             conditions,
         )
     return jsonify({"time_entry_id": entry_id})
+
+
+# ---------------------------------------------------- comments and attachments
+
+@tasks_bp.get("/api/tasks/<int:task_id>/discussion")
+@db_route
+def task_discussion(cursor, user_id, task_id):
+    task, role = load_task(cursor, user_id, task_id)
+    cursor.execute(
+        """
+        SELECT c.comment_id, c.user_id, u.name AS author, c.content, c.created_at
+        FROM Comment c
+        JOIN `User` u ON u.user_id = c.user_id
+        WHERE c.task_id = %s
+        ORDER BY c.created_at, c.comment_id
+        """,
+        (task_id,),
+    )
+    comments = [clean(row) for row in cursor.fetchall()]
+    for comment in comments:
+        comment["can_delete"] = role in MANAGE_ROLES or (
+            role in WRITE_ROLES and comment["user_id"] == user_id
+        )
+
+    return jsonify({
+        "comments": comments,
+        "attachments": task_attachments(cursor, task_id),
+        "can_comment": role in WRITE_ROLES,
+        "can_manage_attachments": can_edit(task, role, user_id),
+    })
+
+
+@tasks_bp.post("/api/tasks/<int:task_id>/comments")
+@db_route
+def add_comment(cursor, user_id, task_id):
+    _, role = load_task(cursor, user_id, task_id)
+    if role not in WRITE_ROLES:
+        raise ApiError("You do not have permission to comment", 403)
+    content = clean_text(get_json().get("content"), "Comment", 2000, required=True)
+    cursor.execute(
+        "INSERT INTO Comment (task_id, user_id, content) VALUES (%s, %s, %s)",
+        (task_id, user_id, content),
+    )
+    return jsonify({"comment_id": cursor.lastrowid}), 201
+
+
+@tasks_bp.delete("/api/tasks/<int:task_id>/comments/<int:comment_id>")
+@db_route
+def delete_comment(cursor, user_id, task_id, comment_id):
+    _, role = load_task(cursor, user_id, task_id)
+    if role not in WRITE_ROLES:
+        raise ApiError("You do not have permission to delete comments", 403)
+    if role in MANAGE_ROLES:
+        cursor.execute(
+            "DELETE FROM Comment WHERE task_id = %s AND comment_id = %s",
+            (task_id, comment_id),
+        )
+    else:
+        cursor.execute(
+            "DELETE FROM Comment WHERE task_id = %s AND comment_id = %s AND user_id = %s",
+            (task_id, comment_id, user_id),
+        )
+    if cursor.rowcount == 0:
+        raise ApiError("Comment not found", 404)
+    return "", 204
+
+
+MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+
+
+def attachment_bucket():
+    bucket_name = os.environ.get("ATTACHMENTS_BUCKET")
+    if not bucket_name:
+        raise ApiError("Attachment storage is not configured", 503)
+    return bucket_name
+
+
+def attachment_blob(bucket_name, object_name):
+    from google.cloud import storage
+
+    return storage.Client().bucket(bucket_name).blob(object_name)
+
+
+@tasks_bp.post("/api/tasks/<int:task_id>/attachments")
+@db_route
+def add_attachment(cursor, user_id, task_id):
+    load_editable_task(cursor, user_id, task_id)
+    bucket_name = attachment_bucket()
+    request.max_content_length = MAX_ATTACHMENT_BYTES + 64 * 1024
+    try:
+        upload = request.files.get("file")
+        if not upload or not upload.filename:
+            raise ApiError("Choose a file to upload")
+        content = upload.stream.read(MAX_ATTACHMENT_BYTES + 1)
+    except RequestEntityTooLarge:
+        raise ApiError("Files must be 10 MB or smaller", 413)
+
+    if not content:
+        raise ApiError("The file is empty")
+    if len(content) > MAX_ATTACHMENT_BYTES:
+        raise ApiError("Files must be 10 MB or smaller", 413)
+
+    filename = secure_filename(upload.filename) or "attachment"
+    if len(filename) > 180:
+        raise ApiError("Use a filename of 180 characters or fewer")
+    object_name = f"tasks/{task_id}/{uuid4().hex}/{filename}"
+    file_url = f"gs://{bucket_name}/{object_name}"
+    file_type = guess_type(filename)[0] or "application/octet-stream"
+    if len(file_type) > 50:
+        file_type = "application/octet-stream"
+
+    try:
+        blob = attachment_blob(bucket_name, object_name)
+        blob.upload_from_string(content, content_type="application/octet-stream",
+                                if_generation_match=0, timeout=30)
+    except Exception:
+        current_app.logger.exception("Task attachment upload failed")
+        raise ApiError("Unable to upload the attachment", 502)
+
+    try:
+        cursor.execute(
+            "INSERT INTO Attachment (task_id, file_type, file_url) VALUES (%s, %s, %s)",
+            (task_id, file_type, file_url),
+        )
+    except Exception:
+        try:
+            blob.delete(if_generation_match=blob.generation, timeout=15)
+        except Exception:
+            current_app.logger.exception("Unable to clean up failed attachment insert")
+        raise
+    return jsonify({"attachment_id": cursor.lastrowid}), 201
+
+
+@tasks_bp.get("/api/tasks/<int:task_id>/attachments/<int:attachment_id>/download")
+@db_route
+def download_attachment(cursor, user_id, task_id, attachment_id):
+    load_task(cursor, user_id, task_id)
+    cursor.execute(
+        "SELECT file_url FROM Attachment WHERE task_id = %s AND attachment_id = %s",
+        (task_id, attachment_id),
+    )
+    row = cursor.fetchone()
+    if not row or not row["file_url"].startswith("gs://"):
+        raise ApiError("Uploaded attachment not found", 404)
+
+    bucket_name = attachment_bucket()
+    prefix = f"gs://{bucket_name}/"
+    file_url = row["file_url"]
+    if not file_url.startswith(f"{prefix}tasks/{task_id}/"):
+        raise ApiError("Uploaded attachment not found", 404)
+    object_name = file_url[len(prefix):]
+
+    from google.api_core.exceptions import NotFound
+
+    try:
+        content = attachment_blob(bucket_name, object_name).download_as_bytes(timeout=30)
+    except NotFound:
+        raise ApiError("The uploaded file could not be found", 404)
+    except Exception:
+        current_app.logger.exception("Task attachment download failed")
+        raise ApiError("Unable to download the attachment", 502)
+
+    response = send_file(
+        BytesIO(content),
+        mimetype="application/octet-stream",
+        download_name=object_name.rsplit("/", 1)[-1],
+        as_attachment=True,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@tasks_bp.delete("/api/tasks/<int:task_id>/attachments/<int:attachment_id>")
+@db_route
+def delete_attachment(cursor, user_id, task_id, attachment_id):
+    load_editable_task(cursor, user_id, task_id)
+    cursor.execute(
+        "DELETE FROM Attachment WHERE task_id = %s AND attachment_id = %s",
+        (task_id, attachment_id),
+    )
+    if cursor.rowcount == 0:
+        raise ApiError("Attachment not found", 404)
+    return "", 204

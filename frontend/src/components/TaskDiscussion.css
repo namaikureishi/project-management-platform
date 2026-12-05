@@ -1,0 +1,307 @@
+/* Comments (bottom of task page) and attachments (right column).
+   Uses the same palette, fonts and card look as the rest of the task page. */
+
+.discussion-empty {
+  color: #7183a5;
+  font-size: 13px;
+}
+
+.discussion-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #edc2d0;
+  border-radius: 5px;
+  background: #fff0f4;
+  color: #b34d6c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Comments ---------- */
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.comment,
+.comment-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.comment-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comment-avatar-you {
+  background: #e6edff;
+  color: #5575dc;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid #dde5f6;
+  border-radius: 8px;
+  background: #f4f7ff;
+}
+
+.comment-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.comment-author {
+  color: #24375c;
+  font-weight: 800;
+}
+
+.comment-time {
+  margin-right: auto;
+  color: #7183a5;
+}
+
+.comment-delete {
+  border: none;
+  background: transparent;
+  color: #b34d6c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0;
+}
+
+.comment-delete:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.comment-text {
+  color: #4f6389;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-form {
+  align-items: center;
+}
+
+.comment-form textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+
+.comment-post-button {
+  align-self: stretch;
+  min-width: 64px;
+  border: 1px solid #3555cc;
+  border-radius: 6px;
+  background: var(--button-gradient);
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #3555cc;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.comment-post-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 #3555cc;
+}
+
+.comment-post-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ---------- Attachments ---------- */
+
+.attachment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.attachment-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.attachment-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #dde5f6;
+  border-radius: 8px;
+  background: #f4f7ff;
+  color: #24375c;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+a.attachment-link:hover {
+  background: #e6edff;
+  border-color: #bdcbed;
+}
+
+.attachment-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: #5575dc;
+}
+
+.attachment-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.attachment-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-type {
+  color: #7183a5;
+  font-size: 11px;
+}
+
+.attachment-download {
+  display: flex;
+  flex-shrink: 0;
+  color: #7183a5;
+}
+
+a.attachment-link:hover .attachment-download {
+  color: #4668ed;
+}
+
+.attachment-remove {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #7183a5;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.attachment-remove:hover:not(:disabled) {
+  background: #fff0f4;
+  color: #b34d6c;
+}
+
+.attachment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.attachment-choose {
+  position: relative;
+  display: block;
+  padding: 9px 12px;
+  border: 2px dashed #bdcbed;
+  border-radius: 8px;
+  background: #ffffff80;
+  color: #7183a5;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-choose:hover {
+  border-color: #92a8e2;
+  background: #e6edff;
+}
+
+.attachment-choose:focus-within {
+  outline: 2px solid #4668ed;
+  outline-offset: 3px;
+}
+
+/* Visually hidden but still keyboard-focusable */
+.attachment-choose input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.attachment-upload {
+  padding: 8px 12px;
+  border: 1px solid #bdcbed;
+  border-radius: 6px;
+  background: #f9faff;
+}
+
+.attachment-upload:hover:not(:disabled) {
+  background: #e6edff;
+}
+
+.attachment-upload:disabled {
+  opacity: 0.55;
+}
+
+@media (max-width: 600px) {
+  .comment-form {
+    flex-wrap: wrap;
+  }
+
+  .comment-form textarea {
+    flex-basis: calc(100% - 46px);
+  }
+
+  .comment-post-button {
+    margin-left: 46px;
+    min-height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment-post-button,
+  .attachment-link {
+    transition: none;
+  }
+}

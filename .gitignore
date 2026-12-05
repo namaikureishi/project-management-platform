@@ -17,9 +17,6 @@ dist/
 
 # Production frontend build
 backend/frontend_dist/
-<<<<<<< HEAD
+
 
 .vscode/
-=======
-.vscode/
->>>>>>> initial-setup

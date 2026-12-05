@@ -37,6 +37,53 @@ async function request(url, { method = 'GET', body, signal, cache } = {}) {
   return data
 }
 
+function PriorityIcon({ priority }) {
+  const paths = {
+    High: 'M6 15l6-6 6 6',
+    Medium: 'M6 9h12M6 15h12',
+    Low: 'M6 9l6 6 6-6'
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="none"
+      stroke="currentColor" strokeWidth="3" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[priority] ?? paths.Medium} />
+    </svg>
+  )
+}
+
+// "Due in 5 days", "Due today", "Overdue by 2 days", "No due date"
+function getDueInfo(task) {
+  if (!task.due_date) {
+    return { text: 'No due date', tone: 'none', date: '' }
+  }
+
+  const due = new Date(`${task.due_date}T00:00:00`)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const days = Math.round((due - today) / 86400000)
+  const date = due.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric'
+  })
+  const plural = count => `${count} day${count === 1 ? '' : 's'}`
+
+  if (task.status === 'Done') {
+    return { text: 'Due', tone: 'done', date }
+  }
+  if (days < 0) {
+    return { text: `Overdue by ${plural(-days)}`, tone: 'overdue', date }
+  }
+  if (days === 0) return { text: 'Due today', tone: 'soon', date }
+  if (days === 1) return { text: 'Due tomorrow', tone: 'soon', date }
+  if (days <= 3) {
+    return { text: `Due in ${plural(days)}`, tone: 'soon', date }
+  }
+  return { text: `Due in ${plural(days)}`, tone: 'normal', date }
+}
+
 function TaskList({
   projectId,
   role,
@@ -823,24 +870,54 @@ function TaskList({
                       </div>
                     )}
 
-                    {columnTasks.map(task => (
+                    {columnTasks.map(task => {
+                      const due = getDueInfo(task)
+
+                      return (
                       <article
                         className="kanban-task-card"
                         key={task.task_id}
                       >
 
-                        <h3>
-                          <button
-                            type="button"
-                            className="task-title-link"
+                        <div className="task-card-header">
+
+                          <h3>
+                            <button
+                              type="button"
+                              className="task-title-link"
+                              disabled={taskActionsDisabled}
+                              onClick={() =>
+                                handleOpenTask(task.task_id)
+                              }
+                            >
+                              {task.title}
+                            </button>
+                          </h3>
+
+                          <select
+                            className="task-status-select"
+                            data-status={task.status}
+                            aria-label={`Status for ${task.title}`}
+                            value={task.status}
                             disabled={taskActionsDisabled}
-                            onClick={() =>
-                              handleOpenTask(task.task_id)
+                            onChange={event =>
+                              handleStatusChange(
+                                task.task_id,
+                                event.target.value
+                              )
                             }
                           >
-                            {task.title}
-                          </button>
-                        </h3>
+                            {STATUSES.map(status => (
+                              <option
+                                key={status}
+                                value={status}
+                              >
+                                {status}
+                              </option>
+                            ))}
+                          </select>
+
+                        </div>
 
                         {isDashboard && (
                           <p className="task-project-name">
@@ -848,43 +925,32 @@ function TaskList({
                           </p>
                         )}
 
+                        {(task.priority || task.category) && (
+                          <div className="task-tags">
+
+                            {task.priority && (
+                              <span
+                                className={`priority-badge priority-${task.priority.toLowerCase()}`}
+                              >
+                                <PriorityIcon priority={task.priority} />
+                                {task.priority}
+                              </span>
+                            )}
+
+                            {task.category && (
+                              <span className="task-category">
+                                {task.category}
+                              </span>
+                            )}
+
+                          </div>
+                        )}
+
                         {task.description && (
                           <p className="task-description">
                             {task.description}
                           </p>
                         )}
-
-                        <div className="task-tags">
-
-                          {task.category && (
-                            <span className="task-category">
-                              {task.category}
-                            </span>
-                          )}
-
-                          {task.labels?.map(label => (
-                            <button
-                              key={label}
-                              type="button"
-                              className="task-label"
-                              aria-label={`Filter by label: ${label}`}
-                              aria-pressed={labelFilter.toLowerCase() === label.toLowerCase()}
-                              disabled={taskActionsDisabled}
-                              onClick={() => setLabelFilter(label)}
-                            >
-                              {label}
-                            </button>
-                          ))}
-
-                          {task.priority && (
-                            <span
-                              className={`priority-badge priority-${task.priority.toLowerCase()}`}
-                            >
-                              {task.priority}
-                            </span>
-                          )}
-
-                        </div>
 
                         <div className="task-subtasks">
 
@@ -926,83 +992,62 @@ function TaskList({
 
                         </div>
 
-                        <div className="task-assignee">
+                        <div className="task-card-footer">
 
-                          <span className="task-avatar">
+                          <span
+                            className={`task-due is-${due.tone}`}
+                            title={task.due_date
+                              ? `Due ${task.due_date}`
+                              : undefined}
+                          >
+                            {due.text}
+                            {due.date && (
+                              <span className="task-due-date">
+                                {due.tone === 'done' ? ' ' : ' · '}
+                                {due.date}
+                              </span>
+                            )}
+                          </span>
+
+                          <span
+                            className={`task-avatar ${
+                              task.assignee_name ? '' : 'is-unassigned'
+                            }`}
+                            title={task.assignee_name || 'Unassigned'}
+                            aria-label={`Assignee: ${
+                              task.assignee_name || 'Unassigned'
+                            }`}
+                          >
                             {getInitials(task.assignee_name)}
                           </span>
 
-                          {task.assignee_name || 'Unassigned'}
-
                         </div>
 
-                        {(task.start_date || task.due_date) && (
-                          <div className="task-dates">
-
-                            {task.start_date && (
-                              <span>
-                                Start: {task.start_date}
-                              </span>
-                            )}
-
-                            {task.due_date && (
-                              <span>
-                                Due: {task.due_date}
-                              </span>
-                            )}
-
+                        {task.labels?.length > 0 && (
+                          <div
+                            className="task-labels"
+                            role="group"
+                            aria-label="Labels"
+                          >
+                            {task.labels.map(label => (
+                              <button
+                                key={label}
+                                type="button"
+                                className="task-label"
+                                aria-label={`Filter by label: ${label}`}
+                                aria-pressed={labelFilter.toLowerCase() === label.toLowerCase()}
+                                disabled={taskActionsDisabled}
+                                onClick={() => setLabelFilter(label)}
+                              >
+                                {label}
+                              </button>
+                            ))}
                           </div>
                         )}
 
-                        <div className="task-card-actions">
-
-                          <select
-                            aria-label={`Status for ${task.title}`}
-                            value={task.status}
-                            disabled={taskActionsDisabled}
-                            onChange={event =>
-                              handleStatusChange(
-                                task.task_id,
-                                event.target.value
-                              )
-                            }
-                          >
-                            {STATUSES.map(status => (
-                              <option
-                                key={status}
-                                value={status}
-                              >
-                                {status}
-                              </option>
-                            ))}
-                          </select>
-
-                          <button
-                            type="button"
-                            disabled={taskActionsDisabled}
-                            onClick={() =>
-                              handleOpenEdit(task.task_id)
-                            }
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            className="delete-task-button"
-                            disabled={taskActionsDisabled}
-                            onClick={() => {
-                              setError('')
-                              setDeletingTask(task)
-                            }}
-                          >
-                            Delete
-                          </button>
-
-                        </div>
-
                       </article>
-                    ))}
+                      )
+                    })}
 
                   </div>
                 )

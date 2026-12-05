@@ -15,7 +15,7 @@
   padding: 40px 20px;
   box-sizing: border-box;
   font-family: 'Nunito', sans-serif;
-  color: #365779;
+  color: #24375c;
   background:
     radial-gradient(circle at 15% 20%, #ffffff 0%, transparent 25%),
     radial-gradient(circle at 85% 80%, #c7f5e4 0%, transparent 35%),
@@ -26,7 +26,7 @@
   width: 100%;
   max-width: 620px;
   background: #f8fbff;
-  border: 2px solid #8eb5e5;
+  border: 2px solid #92a8e2;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 8px 8px 0 #a9c8ed,
@@ -39,10 +39,10 @@
   justify-content: space-between;
   padding: 10px 16px;
   background: linear-gradient(#d7eaff, #a6c9f3);
-  border-bottom: 2px solid #8eb5e5;
+  border-bottom: 2px solid #92a8e2;
   font-family: 'Pixelify Sans', sans-serif;
   font-size: 19px;
-  color: #345d91;
+  color: #ffffff;
 }
 
 .profile-title-bar button {
@@ -66,7 +66,7 @@
   background: transparent;
   border: none;
   padding: 0;
-  color: #648ab8;
+  color: #5575dc;
   font-family: 'Nunito', sans-serif;
   font-weight: 800;
   font-size: 13px;
@@ -91,19 +91,19 @@
   box-shadow: 0 0 0 2px #a6c5e9;
   font-family: 'Fredoka', sans-serif;
   font-size: 32px;
-  color: #527eb5;
+  color: #4668ed;
 }
 
 .profile-heading h1 {
   font-family: 'Fredoka', sans-serif;
   font-size: 34px;
   font-weight: 500;
-  color: #527eb5;
+  color: #4668ed;
   margin: 8px 0;
 }
 
 .profile-heading p {
-  color: #8299b5;
+  color: #7183a5;
   font-size: 14px;
   margin: 0;
 }
@@ -137,7 +137,7 @@
   background: #ffffff;
   border: 1.5px solid #bfd5ef;
   border-radius: 8px;
-  color: #365779;
+  color: #24375c;
   font-family: 'Nunito', sans-serif;
   font-size: 14px;
   outline: none;
@@ -179,9 +179,9 @@
 
 .profile-save {
   background: linear-gradient(#c9e2ff, #9bc4f3);
-  border: 1.5px solid #86afe0;
-  color: #345d91;
-  box-shadow: 0 3px 0 #86afe0;
+  border: 1.5px solid #92a8e2;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #92a8e2;
 }
 
 .profile-save:hover {
@@ -196,7 +196,7 @@
 .profile-cancel {
   background: #ffffff;
   border: 1.5px solid #c6d9ef;
-  color: #8299b5;
+  color: #7183a5;
 }
 
 .profile-error,

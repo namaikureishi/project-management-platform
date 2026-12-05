@@ -1,7 +1,7 @@
 /* Project cards */
 
 .projects-grid .project-card {
-  border: 1px solid #edf0f2;
+  border: 1px solid #dde5f6;
   border-radius: 10px;
   background: #ffffff;
   padding: 22px;
@@ -12,7 +12,7 @@
 }
 
 .projects-grid .project-card:hover {
-  border-color: #d1d5db;
+  border-color: #bdcbed;
 }
 
 .project-card h3 {
@@ -24,7 +24,7 @@
 .project-card p {
   font-size: 13px;
   line-height: 1.6;
-  color: #6b7280;
+  color: #7183a5;
 }
 
 /* Project card details */
@@ -44,7 +44,7 @@
 }
 
 .project-description {
-  color: #6b7280;
+  color: #7183a5;
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -61,13 +61,13 @@
 }
 
 .role-owner {
-  color: #168b94;
-  background: #e3f5f5;
+  color: #4668ed;
+  background: #e6edff;
 }
 
 .role-manager {
-  color: #2563eb;
-  background: #eff6ff;
+  color: #3555cc;
+  background: #e6edff;
 }
 
 .role-member {
@@ -76,8 +76,8 @@
 }
 
 .role-viewer {
-  color: #6b7280;
-  background: #f3f4f6;
+  color: #7183a5;
+  background: #edf2ff;
 }
 
 /* Project dates */
@@ -94,19 +94,19 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  background: #f7f8fa;
+  background: #f6f8ff;
   border-radius: 5px;
 }
 
 .date-box span {
   font-size: 11px;
-  color: #6b7280;
+  color: #7183a5;
 }
 
 .date-box strong {
   font-size: 13px;
   font-weight: 500;
-  color: #374151;
+  color: #3a4d75;
 }
 
 /* Dashboard card buttons */
@@ -115,26 +115,26 @@
   padding: 7px 12px;
   margin-top: 10px;
   margin-right: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #d3dcf3;
   border-radius: 5px;
   background: #ffffff;
-  color: #374151;
+  color: #3a4d75;
   font-size: 12px;
   font-weight: 500;
 }
 
 .projects-grid .project-card button:hover {
-  background: #f3f4f6;
+  background: #edf2ff;
 }
 
 .projects-grid .project-card .view-project-button {
-  background: #3b82f6;
+  background: #4668ed;
   color: #ffffff;
-  border-color: #3b82f6;
+  border-color: #4668ed;
 }
 
 .projects-grid .project-card .view-project-button:hover {
-  background: #2563eb;
+  background: #3555cc;
 }
 
 /* Project management actions */
@@ -149,15 +149,15 @@
 
 .edit-project-button {
   padding: 9px 14px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #d3dcf3;
   border-radius: 6px;
   background: #ffffff;
-  color: #374151;
+  color: #3a4d75;
   font-size: 13px;
 }
 
 .edit-project-button:hover {
-  background: #f3f4f6;
+  background: #edf2ff;
 }
 
 .delete-project-button {

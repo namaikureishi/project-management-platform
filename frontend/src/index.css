@@ -1,20 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600&display=swap');
+
 :root {
-  font-family: Inter, Arial, sans-serif;
-  color: #1f2937;
-  background: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  color: #24375c;
+  background: #f2f4fa;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 
-  --primary: #3b82f6;
-  --green: #28b67a;
-  --teal: #168b94;
-  --background: #f0f1f5;
+  --primary: #4668ed;
+  --primary-dark: #3555cc;
+  --green: #4fae95;
+  --teal: #4668ed;
+  --navy: #24375c;
+  --window-border: #92a8e2;
+  --background: #f2f4fa;
   --surface: #ffffff;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --border: #e5e7eb;
+  --text: #24375c;
+  --muted: #7183a5;
+  --border: #d3dcf3;
   --danger: #dc2626;
 }
 

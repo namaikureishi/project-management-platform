@@ -19,7 +19,7 @@
     gap: 10px;
     margin-bottom: 7px;
     font-size: 11px;
-    color: #6b7280;
+    color: #7183a5;
   }
   
   .subtask-mini-progress {
@@ -30,20 +30,20 @@
     border: none;
     border-radius: 8px;
     overflow: hidden;
-    background: #e5e7eb;
+    background: #d3dcf3;
   }
   
   .subtask-mini-progress::-webkit-progress-bar {
-    background: #e5e7eb;
+    background: #d3dcf3;
   }
   
   .subtask-mini-progress::-webkit-progress-value {
-    background: #28b67a;
+    background: #4fae95;
     border-radius: 8px;
   }
   
   .subtask-mini-progress::-moz-progress-bar {
-    background: #28b67a;
+    background: #4fae95;
   }
   
   /* Task details already has a completion bar */
@@ -57,7 +57,7 @@
   .subtask-list p.subtask-empty,
   .subtask-loading {
     font-size: 12px;
-    color: #9ca3af;
+    color: #94a4c0;
     margin: 8px 0;
   }
   
@@ -101,7 +101,7 @@
     width: 15px;
     height: 15px;
     margin: 0;
-    accent-color: #28b67a;
+    accent-color: #4fae95;
     flex-shrink: 0;
     cursor: pointer;
   }
@@ -109,13 +109,13 @@
   .subtask-title {
     font-size: 13px;
     line-height: 1.5;
-    color: #374151;
+    color: #3a4d75;
     overflow-wrap: anywhere;
   }
   
   .subtask-title.completed {
     text-decoration: line-through;
-    color: #9ca3af;
+    color: #94a4c0;
   }
   
   /* Edit and delete icons */
@@ -137,14 +137,14 @@
     border: none;
     border-radius: 5px;
     background: transparent;
-    color: #9ca3af;
+    color: #94a4c0;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
   }
   
   .subtask-list .subtask-item-actions button.subtask-icon-button:hover:not(:disabled) {
-    background: #eff6ff;
-    color: #2563eb;
+    background: #e6edff;
+    color: #3555cc;
   }
   
   .subtask-list .subtask-item-actions button.subtask-delete-button:hover:not(:disabled) {
@@ -169,14 +169,14 @@
     min-width: 0;
     padding: 9px 11px;
     font-size: 12px;
-    color: #374151;
+    color: #3a4d75;
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d3dcf3;
     border-radius: 6px;
   }
   
   .subtask-list input::placeholder {
-    color: #9ca3af;
+    color: #94a4c0;
   }
   
   .subtask-list form.subtask-add-form button.subtask-add-button {
@@ -188,14 +188,14 @@
     flex-shrink: 0;
     border: none;
     border-radius: 6px;
-    background: #eff6ff;
-    color: #2563eb;
+    background: #e6edff;
+    color: #3555cc;
     padding: 0;
     cursor: pointer;
   }
   
   .subtask-list form.subtask-add-form button.subtask-add-button:hover:not(:disabled) {
-    background: #dbeafe;
+    background: #d3defa;
   }
   
   /* Inline editing */
@@ -220,7 +220,7 @@
     padding: 6px 12px;
     border: none;
     border-radius: 5px;
-    background: #3b82f6;
+    background: #4668ed;
     color: #ffffff;
     font-size: 12px;
   }
@@ -230,12 +230,12 @@
     border: none;
     border-radius: 5px;
     background: transparent;
-    color: #6b7280;
+    color: #7183a5;
     font-size: 12px;
   }
   
   .subtask-list .subtask-edit-actions button.subtask-cancel-button:hover:not(:disabled) {
-    background: #f3f4f6;
+    background: #edf2ff;
   }
   
   .subtask-list button:disabled {

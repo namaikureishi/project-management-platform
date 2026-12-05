@@ -1,0 +1,523 @@
+/*
+  Shared theme: brings the login page's look (soft blue "retro window"
+  style, Fredoka headings, Nunito body, Pixelify Sans accents) to the
+  rest of the app. Imported last in App.jsx so it layers on top of the
+  per-component stylesheets.
+
+  Palette (same values as Auth.css):
+    blue #4668ed  navy #24375c  muted #7183a5
+    window border #92a8e2  page #f2f4fa  mint #4fae95
+*/
+
+:root {
+  --window-shadow:
+    0 0 0 3px #ffffff80,
+    6px 6px 0 #a6b7e53d,
+    0 12px 30px #7188c224;
+  --window-shadow-soft:
+    4px 4px 0 #a6b7e53d,
+    0 8px 20px #7188c21a;
+  --bar-gradient: linear-gradient(90deg, #4668ed, #8fa9ee);
+  --button-gradient: linear-gradient(180deg, #6685ff, #4668ed);
+  --button-gradient-hover: linear-gradient(180deg, #7895ff, #5577f3);
+}
+
+/* ---------- Page background: pale blue with soft orbs ---------- */
+
+.app-layout {
+  position: relative;
+  isolation: isolate;
+  background: #f2f4fa;
+  color: #24375c;
+  font-family: 'Nunito', sans-serif;
+  overflow-x: clip;
+}
+
+.app-layout::before,
+.app-layout::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(60px);
+  opacity: 0.7;
+}
+
+.app-layout::before {
+  width: 520px;
+  height: 480px;
+  left: 60px;
+  top: 30%;
+  background: radial-gradient(circle at 30% 35%, #c3e6dc, #afc6ef 65%, transparent 85%);
+}
+
+.app-layout::after {
+  width: 620px;
+  height: 560px;
+  right: -80px;
+  top: 8%;
+  background: radial-gradient(circle, #aab9f2, #ccd5f6 60%, transparent 80%);
+}
+
+.app-workspace {
+  background: transparent;
+}
+
+/* ---------- Headings ---------- */
+
+.app-layout h1,
+.app-layout h2 {
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  color: #24375c;
+}
+
+.app-layout h3 {
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-weight: 500;
+  color: #24375c;
+}
+
+.dashboard-heading h1 {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.dashboard-heading p {
+  font-size: 13px;
+  color: #7183a5;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  background: #ffffffd9;
+  backdrop-filter: blur(12px);
+  border-right: 2px solid #92a8e2;
+  box-shadow: 3px 0 0 #a6b7e52e;
+}
+
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #92a8e2;
+  border-radius: 9px;
+  background: #f4f7ff;
+  box-shadow: 2px 2px 0 #a6b7e53d;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.brand-logo:hover {
+  transform: translateY(-2px);
+}
+
+.brand-mascot {
+  width: 40px;
+  height: 40px;
+  margin-top: 3px;
+}
+
+.sidebar-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #7183a5;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-button:hover,
+.sidebar-button.active {
+  color: #4668ed;
+  background: #e6edff;
+  border-color: #bdcbed;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  background: #ffffffd9;
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid #c7d4f0;
+}
+
+.user-name {
+  font-weight: 700;
+  color: #5575dc;
+}
+
+.user-avatar {
+  background: var(--bar-gradient);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px #92a8e2;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 500;
+}
+
+/* ---------- Buttons ---------- */
+
+.primary-button,
+.teal-button,
+.invite-button,
+.subtask-save-button,
+.subtask-add-button,
+.projects-grid .project-card .view-project-button,
+.task-modal button[type='submit'],
+.project-modal button[type='submit'] {
+  border: 1px solid #3555cc;
+  border-radius: 6px;
+  background: var(--button-gradient);
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #3555cc;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.primary-button:hover:not(:disabled),
+.teal-button:hover:not(:disabled),
+.invite-button:hover:not(:disabled),
+.subtask-save-button:hover:not(:disabled),
+.subtask-add-button:hover:not(:disabled),
+.projects-grid .project-card .view-project-button:hover,
+.task-modal button[type='submit']:hover:not(:disabled),
+.project-modal button[type='submit']:hover:not(:disabled) {
+  background: var(--button-gradient-hover);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 #3555cc;
+}
+
+.primary-button:active:not(:disabled),
+.teal-button:active:not(:disabled),
+.invite-button:active:not(:disabled),
+.subtask-save-button:active:not(:disabled),
+.subtask-add-button:active:not(:disabled),
+.task-modal button[type='submit']:active:not(:disabled),
+.project-modal button[type='submit']:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.secondary-button,
+.back-button,
+.task-back-button,
+.dashboard-project-link {
+  color: #5575dc;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+}
+
+.secondary-button:hover,
+.back-button:hover,
+.task-back-button:hover {
+  color: #304fae;
+}
+
+select.secondary-button {
+  padding: 8px 12px;
+  border: 1px solid #bdcbed;
+  border-radius: 5px;
+  background: #f9faff;
+  color: #24375c;
+}
+
+.task-modal-cancel,
+.delete-cancel-button,
+.subtask-cancel-button,
+.edit-project-button,
+.profile-cancel {
+  border: 1px solid #bdcbed;
+  border-radius: 6px;
+  background: #f9faff;
+  color: #5575dc;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+}
+
+.task-modal-cancel:hover:not(:disabled),
+.delete-cancel-button:hover:not(:disabled),
+.subtask-cancel-button:hover:not(:disabled),
+.edit-project-button:hover {
+  background: #e6edff;
+}
+
+/* ---------- Inputs ---------- */
+
+.app-layout input:not([type='checkbox']):not([type='radio']),
+.app-layout textarea,
+.app-layout select,
+.task-modal input,
+.task-modal textarea,
+.task-modal select {
+  border: 1px solid #bdcbed;
+  border-radius: 5px;
+  background: #f9faff;
+  color: #24375c;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: inset 1px 2px 4px #9db2e015;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.app-layout input:focus,
+.app-layout textarea:focus,
+.app-layout select:focus,
+.task-modal input:focus,
+.task-modal textarea:focus,
+.task-modal select:focus {
+  outline: none;
+  border-color: #4668ed;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #4668ed26;
+}
+
+.app-layout input::placeholder,
+.app-layout textarea::placeholder {
+  color: #94a4c0;
+}
+
+.form-field label,
+.form-section-title,
+.task-modal label {
+  font-weight: 800;
+  color: #24375c;
+}
+
+/* ---------- Cards = small windows ---------- */
+
+.projects-grid .project-card,
+.project-details-page > .project-card,
+.task-details-card,
+.kanban-task-card,
+.project-overview,
+.members-section,
+.project-leaderboard {
+  border: 2px solid #c3d0f1;
+  border-radius: 9px;
+  background: #ffffffed;
+  box-shadow: var(--window-shadow-soft);
+}
+
+.projects-grid .project-card:hover,
+.kanban-task-card:hover {
+  border-color: #92a8e2;
+}
+
+.project-leaderboard {
+  background: #ffffffed;
+  color: #24375c;
+}
+
+.project-card h3,
+.kanban-task-card h3 {
+  font-size: 19px;
+}
+
+.kanban-task-card h3 {
+  font-size: 16px;
+}
+
+.date-box {
+  background: #f4f7ff;
+  border: 1px solid #dde5f6;
+  border-radius: 5px;
+}
+
+.date-box span {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 12px;
+}
+
+/* ---------- Badges and chips ---------- */
+
+.role-badge,
+.task-category,
+.priority-badge,
+.column-count {
+  border-radius: 30px;
+  font-weight: 800;
+}
+
+.role-owner {
+  background: #e3f3ef;
+  color: #3f8f7a;
+}
+
+.role-manager {
+  background: #e6edff;
+  color: #3555cc;
+}
+
+.role-member {
+  background: #e3f3ef;
+  color: #3f8f7a;
+}
+
+.role-viewer {
+  background: #edf2ff;
+  color: #7183a5;
+}
+
+.task-category {
+  background: #e3f3ef;
+  color: #3f8f7a;
+}
+
+.priority-medium {
+  background: #fff4d6;
+  color: #8a6416;
+}
+
+.priority-high {
+  background: #fff0f4;
+  color: #b34d6c;
+}
+
+.kanban-column-heading {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #5575dc;
+}
+
+/* ---------- Progress bars ---------- */
+
+progress,
+.progress-track {
+  border-radius: 20px;
+}
+
+/* ---------- Dialogs: window with a gradient title strip ---------- */
+
+.project-modal,
+.task-modal,
+.delete-task-modal,
+.invite-user-modal {
+  border: 2px solid #92a8e2;
+  border-radius: 9px;
+  background-color: #ffffff;
+  background-image: var(--bar-gradient);
+  background-size: 100% 10px;
+  background-repeat: no-repeat;
+  padding-top: 40px;
+  box-shadow: var(--window-shadow);
+  font-family: 'Nunito', sans-serif;
+  color: #24375c;
+}
+
+.project-modal::backdrop,
+.task-modal::backdrop,
+.delete-task-modal::backdrop,
+.invite-user-modal::backdrop {
+  background: #24375c66;
+  backdrop-filter: blur(3px);
+}
+
+.modal-heading h2,
+.task-modal-heading h2,
+.delete-modal-heading h2 {
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-weight: 500;
+  color: #24375c;
+}
+
+.close-button,
+.task-modal-close {
+  color: #7183a5;
+}
+
+.close-button:hover,
+.task-modal-close:hover {
+  color: #4668ed;
+}
+
+/* ---------- Feedback ---------- */
+
+.app-error,
+.form-error,
+.task-modal-error {
+  background: #fff0f4;
+  border: 1px solid #edc2d0;
+  color: #b34d6c;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.invite-success {
+  background: #edf8f4;
+  border: 1px solid #b8dfd1;
+  color: #438c73;
+  border-radius: 5px;
+}
+
+.empty-state {
+  border: 2px dashed #bdcbed;
+  border-radius: 9px;
+  background: #ffffffa6;
+  color: #7183a5;
+}
+
+.empty-state h3 {
+  color: #24375c;
+}
+
+.empty-column {
+  border: 2px dashed #bdcbed;
+  background: #ffffff80;
+}
+
+.loading-screen {
+  font-family: 'Pixelify Sans', monospace;
+  color: #7183a5;
+  letter-spacing: 1px;
+}
+
+/* ---------- Focus ---------- */
+
+.app-layout button:focus-visible,
+.app-layout a:focus-visible,
+.app-layout summary:focus-visible {
+  outline: 2px solid #4668ed;
+  outline-offset: 3px;
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo,
+  .primary-button,
+  .teal-button,
+  .invite-button,
+  .sidebar-button {
+    transition: none;
+  }
+
+  .primary-button:hover,
+  .teal-button:hover,
+  .invite-button:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand-mascot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 26px;
+  }
+}

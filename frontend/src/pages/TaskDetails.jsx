@@ -1,5 +1,6 @@
 import SubtaskList from '../components/SubtaskList'
 import TaskTimer from '../components/TaskTimer'
+import TaskComments from '../components/TaskComments'
 import './TaskDetails.css'
 
 const STATUSES = ['To Do', 'In Progress', 'In Review', 'Done']
@@ -111,6 +112,7 @@ export default function TaskDetails({
           </section>
 
           <TaskTimer key={task.task_id} taskId={task.task_id} />
+          <TaskComments key={`discussion-${task.task_id}`} taskId={task.task_id} />
 
         </div>
 

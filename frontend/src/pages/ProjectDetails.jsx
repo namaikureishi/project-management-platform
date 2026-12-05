@@ -11,21 +11,25 @@ export default function ProjectDetails({
 }) {
   const [showMembers, setShowMembers] = useState(false)
   const [progressVersion, setProgressVersion] = useState(0)
+  // True while a single task's page is open inside the task list.
+  const [taskOpen, setTaskOpen] = useState(false)
 
   return (
     <main className="project-details-page">
 
-      <button
-        type="button"
-        className="back-button"
-        onClick={() =>
-          showMembers
-            ? setShowMembers(false)
-            : onBack()
-        }
-      >
-        ← {showMembers ? 'Back to Project' : 'Back to Projects'}
-      </button>
+      {!taskOpen && (
+        <button
+          type="button"
+          className="back-button"
+          onClick={() =>
+            showMembers
+              ? setShowMembers(false)
+              : onBack()
+          }
+        >
+          ← {showMembers ? 'Back to Project' : 'Back to Projects'}
+        </button>
+      )}
 
       {showMembers ? (
 
@@ -37,6 +41,7 @@ export default function ProjectDetails({
       ) : (
 
         <>
+          {!taskOpen && (
           <div className="details-heading">
 
             <div>
@@ -53,7 +58,9 @@ export default function ProjectDetails({
             </button>
 
           </div>
+          )}
 
+          {!taskOpen && (
           <details className="project-overview">
 
             <summary>Project Overview</summary>
@@ -67,6 +74,7 @@ export default function ProjectDetails({
             />
 
           </details>
+          )}
 
           <section className="project-task-board">
 
@@ -74,6 +82,7 @@ export default function ProjectDetails({
               key={project.project_id}
               projectId={project.project_id}
               role={project.role}
+              onTaskViewChange={setTaskOpen}
               onTasksChanged={() =>
                 setProgressVersion(previous => previous + 1)
               }

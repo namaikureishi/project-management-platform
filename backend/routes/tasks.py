@@ -402,13 +402,14 @@ def query_tasks(cursor, user_id, base_clause, base_params, args):
 
 
 def set_assignee(cursor, task_id, assignee_id):
-    if assignee_id is None:
-        cursor.execute("DELETE FROM Assigned_to WHERE task_id = %s", (task_id,))
-    else:
+    # A task has one assignee. Clear any existing row first so changing the
+    # assignee can never leave a second row behind (which would make the
+    # task appear twice in every list that joins Assigned_to).
+    cursor.execute("DELETE FROM Assigned_to WHERE task_id = %s", (task_id,))
+    if assignee_id is not None:
         cursor.execute(
-            "INSERT INTO Assigned_to (task_id, user_id) VALUES (%s, %s) "
-            "ON DUPLICATE KEY UPDATE user_id = %s",
-            (task_id, assignee_id, assignee_id),
+            "INSERT INTO Assigned_to (task_id, user_id) VALUES (%s, %s)",
+            (task_id, assignee_id),
         )
 
 

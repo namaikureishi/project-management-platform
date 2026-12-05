@@ -35,44 +35,119 @@ async function request(url, { method = 'GET', body, signal } = {}) {
   return data
 }
 
-function TaskList({ projectId, role }) {
+function TaskList({
+  projectId,
+  role,
+  projects,
+  currentUserId
+}) {
   const [tasks, setTasks] = useState([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+
   const [openTaskId, setOpenTaskId] = useState(null)
   const [selectedTaskId, setSelectedTaskId] = useState(null)
+
   const [editingTask, setEditingTask] = useState(null)
   const [creatingTask, setCreatingTask] = useState(false)
   const [deletingTask, setDeletingTask] = useState(null)
+
   const [members, setMembers] = useState([])
   const [priorityFilter, setPriorityFilter] = useState('')
+  const [sortBy, setSortBy] = useState('')
+  const [createProjectId, setCreateProjectId] = useState('')
 
   const projectUrl = `/api/projects/${projectId}`
 
+  const isDashboard = Array.isArray(projects)
+
+  const availableProjects = (projects || []).filter(
+    project => project.role !== 'Viewer'
+  )
+
+  const creationProject = availableProjects.find(
+    project =>
+      String(project.project_id) === createProjectId
+  ) || availableProjects[0]
+
+  const creationProjectId = isDashboard
+    ? creationProject?.project_id
+    : projectId
+
+  const creationRole = isDashboard
+    ? creationProject?.role
+    : role
+
   const canAssignNewTask =
-    role === 'Owner' || role === 'Manager'
+    creationRole === 'Owner' ||
+    creationRole === 'Manager'
+
+  // Retrieve project tasks or tasks across all projects
 
   useEffect(() => {
     const controller = new AbortController()
 
-    request(`${projectUrl}/tasks`, {
-      signal: controller.signal
-    })
-      .then(setTasks)
-      .catch(error => {
+    async function loadTasks() {
+      try {
+        let data
+
+        if (isDashboard) {
+          if (currentUserId == null) {
+            throw new Error(
+              'Unable to identify the current user.'
+            )
+          }
+
+          const results = await Promise.all(
+            projects.map(async project => {
+              const projectTasks = await request(
+                `/api/projects/${project.project_id}/tasks`,
+                {
+                  signal: controller.signal
+                }
+              )
+
+              return projectTasks.map(task => ({
+                ...task,
+                project_id: project.project_id,
+                project_name: project.project_name
+              }))
+            })
+          )
+
+          data = results.flat()
+
+          if (data.some(task => !('assignee_id' in task))) {
+            throw new Error(
+              'The task API must return assignee_id.'
+            )
+          }
+        } else {
+          data = await request(`${projectUrl}/tasks`, {
+            signal: controller.signal
+          })
+        }
+
+        if (!controller.signal.aborted) {
+          setTasks(data)
+          setError('')
+        }
+      } catch (error) {
         if (!controller.signal.aborted) {
           setError(error.message)
         }
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted) {
           setLoading(false)
         }
-      })
+      }
+    }
+
+    loadTasks()
 
     return () => controller.abort()
-  }, [projectUrl])
+  }, [projectUrl, isDashboard, projects, currentUserId])
 
   function replaceTask(updated) {
     setTasks(previous =>
@@ -84,13 +159,19 @@ function TaskList({ projectId, role }) {
     )
   }
 
+  // Open Add Task modal
+
   async function handleOpenCreate() {
+    if (!creationProjectId) return
+
     setBusy(true)
     setError('')
 
     try {
       const projectMembers = canAssignNewTask
-        ? await request(`${projectUrl}/members`)
+        ? await request(
+            `/api/projects/${creationProjectId}/members`
+          )
         : []
 
       setMembers(projectMembers)
@@ -102,20 +183,33 @@ function TaskList({ projectId, role }) {
     }
   }
 
+  // Create a task
+
   async function handleCreate(values) {
     setBusy(true)
     setError('')
 
     try {
-      const task = await request(`${projectUrl}/tasks`, {
-        method: 'POST',
-        body: {
-          ...values,
-          status: 'To Do'
+      const task = await request(
+        `/api/projects/${creationProjectId}/tasks`,
+        {
+          method: 'POST',
+          body: {
+            ...values,
+            status: 'To Do'
+          }
         }
-      })
+      )
 
-      setTasks(previous => [...previous, task])
+      setTasks(previous => [
+        ...previous,
+        {
+          ...task,
+          project_id: creationProjectId,
+          project_name: creationProject?.project_name
+        }
+      ])
+
       setPriorityFilter('')
       setCreatingTask(false)
     } catch (error) {
@@ -125,15 +219,20 @@ function TaskList({ projectId, role }) {
     }
   }
 
+  // Update task status
+
   async function handleStatusChange(taskId, status) {
     setBusy(true)
     setError('')
 
     try {
-      const updated = await request(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        body: { status }
-      })
+      const updated = await request(
+        `/api/tasks/${taskId}`,
+        {
+          method: 'PATCH',
+          body: { status }
+        }
+      )
 
       replaceTask(updated)
     } catch (error) {
@@ -142,6 +241,8 @@ function TaskList({ projectId, role }) {
       setBusy(false)
     }
   }
+
+  // Delete a task
 
   async function handleDelete(taskId) {
     setBusy(true)
@@ -153,7 +254,9 @@ function TaskList({ projectId, role }) {
       })
 
       setTasks(previous =>
-        previous.filter(task => task.task_id !== taskId)
+        previous.filter(task =>
+          task.task_id !== taskId
+        )
       )
 
       setOpenTaskId(previous =>
@@ -172,12 +275,16 @@ function TaskList({ projectId, role }) {
     }
   }
 
+  // Open Edit Task modal
+
   async function handleOpenEdit(taskId) {
     setBusy(true)
     setError('')
 
     try {
-      const task = await request(`/api/tasks/${taskId}`)
+      const task = await request(
+        `/api/tasks/${taskId}`
+      )
 
       if (!task.permissions.can_edit) {
         throw new Error(
@@ -185,8 +292,17 @@ function TaskList({ projectId, role }) {
         )
       }
 
+      const taskProjectId =
+        task.project_id ??
+        tasks.find(
+          item => item.task_id === taskId
+        )?.project_id ??
+        projectId
+
       const projectMembers = task.permissions.can_manage
-        ? await request(`${projectUrl}/members`)
+        ? await request(
+            `/api/projects/${taskProjectId}/members`
+          )
         : []
 
       setMembers(projectMembers)
@@ -197,6 +313,8 @@ function TaskList({ projectId, role }) {
       setBusy(false)
     }
   }
+
+  // Save task changes
 
   async function handleSaveEdit(values) {
     setBusy(true)
@@ -212,6 +330,23 @@ function TaskList({ projectId, role }) {
       )
 
       replaceTask(updated)
+
+      if (
+        isDashboard &&
+        (
+          'assignee_id' in updated ||
+          'assignee_id' in values
+        )
+      ) {
+        const assigneeId = 'assignee_id' in updated
+          ? updated.assignee_id
+          : values.assignee_id
+
+        if (String(assigneeId) !== String(currentUserId)) {
+          setSelectedTaskId(null)
+        }
+      }
+
       setEditingTask(null)
     } catch (error) {
       setError(error.message)
@@ -219,6 +354,8 @@ function TaskList({ projectId, role }) {
       setBusy(false)
     }
   }
+
+  // Update subtask completion counts
 
   function handleSubtasksChange(taskId, subtasks) {
     setTasks(previous =>
@@ -265,24 +402,65 @@ function TaskList({ projectId, role }) {
     creatingTask ||
     Boolean(deletingTask)
 
-  const visibleTasks = tasks.filter(task =>
-    !priorityFilter || task.priority === priorityFilter
+  // Only show assigned tasks on the personal dashboard
+
+  const assignedTasks = tasks.filter(task =>
+    !isDashboard || (
+      currentUserId != null &&
+      task.assignee_id != null &&
+      String(task.assignee_id) === String(currentUserId)
+    )
   )
 
-  const selectedTask = tasks.find(
+  // Apply priority filter and sorting
+
+  const visibleTasks = assignedTasks
+    .filter(task =>
+      !priorityFilter ||
+      task.priority === priorityFilter
+    )
+    .sort((a, b) => {
+      if (sortBy === 'name') {
+        return a.title.localeCompare(b.title)
+      }
+
+      if (sortBy === 'due_date') {
+        return (a.due_date || '9999-12-31')
+          .localeCompare(b.due_date || '9999-12-31')
+      }
+
+      if (sortBy === 'priority') {
+        const ranks = {
+          High: 1,
+          Medium: 2,
+          Low: 3
+        }
+
+        return (ranks[a.priority] ?? 4) -
+          (ranks[b.priority] ?? 4)
+      }
+
+      return 0
+    })
+
+  const selectedTask = assignedTasks.find(
     task => task.task_id === selectedTaskId
   )
 
   return (
     <section className="kanban-section">
 
-      {error && !editingTask && !creatingTask && !deletingTask && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      {error &&
+        !editingTask &&
+        !creatingTask &&
+        !deletingTask && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
       {selectedTask ? (
+
         <TaskDetails
           key={selectedTask.task_id}
           task={selectedTask}
@@ -308,12 +486,18 @@ function TaskList({ projectId, role }) {
             )
           }
         />
+
       ) : (
+
         <>
           <div className="kanban-toolbar">
-            <h2>Tasks</h2>
+
+            <h2>
+              {isDashboard ? 'Your tasks' : 'Tasks'}
+            </h2>
 
             <div className="kanban-toolbar-actions">
+
               <select
                 className="task-filter"
                 aria-label="Filter by priority"
@@ -323,34 +507,94 @@ function TaskList({ projectId, role }) {
                   setPriorityFilter(event.target.value)
                 }
               >
-                <option value="">All priorities</option>
+                <option value="">
+                  All priorities
+                </option>
 
                 {PRIORITIES.map(priority => (
-                  <option key={priority} value={priority}>
+                  <option
+                    key={priority}
+                    value={priority}
+                  >
                     {priority}
                   </option>
                 ))}
               </select>
 
+              {isDashboard && (
+                <select
+                  className="task-filter"
+                  aria-label="Sort tasks"
+                  value={sortBy}
+                  disabled={taskActionsDisabled}
+                  onChange={event =>
+                    setSortBy(event.target.value)
+                  }
+                >
+                  <option value="">Sort by</option>
+                  <option value="name">Task name</option>
+                  <option value="due_date">Due date</option>
+                  <option value="priority">Priority</option>
+                </select>
+              )}
+
+              {isDashboard && (
+                <select
+                  className="task-filter"
+                  aria-label="Project for new task"
+                  value={creationProject?.project_id ?? ''}
+                  disabled={taskActionsDisabled}
+                  onChange={event =>
+                    setCreateProjectId(event.target.value)
+                  }
+                >
+
+                  {availableProjects.length === 0 && (
+                    <option value="">
+                      No available projects
+                    </option>
+                  )}
+
+                  {availableProjects.map(project => (
+                    <option
+                      key={project.project_id}
+                      value={project.project_id}
+                    >
+                      {project.project_name}
+                    </option>
+                  ))}
+
+                </select>
+              )}
+
               <button
                 type="button"
                 className="primary-button"
-                disabled={loading || taskActionsDisabled}
+                disabled={
+                  loading ||
+                  taskActionsDisabled ||
+                  !creationProjectId ||
+                  (isDashboard && currentUserId == null)
+                }
                 onClick={handleOpenCreate}
               >
                 Add a task
               </button>
+
             </div>
           </div>
 
-          {loading && <p>Loading tasks...</p>}
+          {loading && (
+            <p>Loading tasks...</p>
+          )}
 
           {!loading && (
             <div className="kanban-board">
 
               {COLUMNS.map(column => {
-                const columnTasks = visibleTasks.filter(task =>
-                  column.statuses.includes(task.status)
+                const columnTasks = visibleTasks.filter(
+                  task =>
+                    column.statuses.includes(task.status)
                 )
 
                 return (
@@ -358,12 +602,15 @@ function TaskList({ projectId, role }) {
                     className="kanban-column"
                     key={column.label}
                   >
+
                     <div className="kanban-column-heading">
+
                       <span>{column.label}</span>
 
                       <span className="column-count">
                         {columnTasks.length}
                       </span>
+
                     </div>
 
                     {columnTasks.length === 0 && (
@@ -377,6 +624,7 @@ function TaskList({ projectId, role }) {
                         className="kanban-task-card"
                         key={task.task_id}
                       >
+
                         <h3>
                           <button
                             type="button"
@@ -390,6 +638,12 @@ function TaskList({ projectId, role }) {
                           </button>
                         </h3>
 
+                        {isDashboard && (
+                          <p className="task-project-name">
+                            {task.project_name}
+                          </p>
+                        )}
+
                         {task.description && (
                           <p className="task-description">
                             {task.description}
@@ -397,6 +651,7 @@ function TaskList({ projectId, role }) {
                         )}
 
                         <div className="task-tags">
+
                           {task.category && (
                             <span className="task-category">
                               {task.category}
@@ -410,9 +665,11 @@ function TaskList({ projectId, role }) {
                               {task.priority}
                             </span>
                           )}
+
                         </div>
 
                         <div className="task-subtasks">
+
                           <button
                             type="button"
                             className="subtasks-toggle"
@@ -431,6 +688,7 @@ function TaskList({ projectId, role }) {
                             {openTaskId === task.task_id
                               ? '▾'
                               : '▸'}
+
                             {' '}Subtasks ({task.subtask_done ?? 0}/
                             {task.subtask_total ?? 0})
                           </button>
@@ -447,18 +705,22 @@ function TaskList({ projectId, role }) {
                               }
                             />
                           )}
+
                         </div>
 
                         <div className="task-assignee">
+
                           <span className="task-avatar">
                             {getInitials(task.assignee_name)}
                           </span>
 
                           {task.assignee_name || 'Unassigned'}
+
                         </div>
 
                         {(task.start_date || task.due_date) && (
                           <div className="task-dates">
+
                             {task.start_date && (
                               <span>
                                 Start: {task.start_date}
@@ -470,10 +732,12 @@ function TaskList({ projectId, role }) {
                                 Due: {task.due_date}
                               </span>
                             )}
+
                           </div>
                         )}
 
                         <div className="task-card-actions">
+
                           <select
                             aria-label={`Status for ${task.title}`}
                             value={task.status}
@@ -485,6 +749,7 @@ function TaskList({ projectId, role }) {
                               )
                             }
                           >
+
                             {STATUSES.map(status => (
                               <option
                                 key={status}
@@ -493,6 +758,7 @@ function TaskList({ projectId, role }) {
                                 {status}
                               </option>
                             ))}
+
                           </select>
 
                           <button
@@ -516,17 +782,21 @@ function TaskList({ projectId, role }) {
                           >
                             Delete
                           </button>
+
                         </div>
 
                       </article>
                     ))}
+
                   </div>
                 )
               })}
 
             </div>
           )}
+
         </>
+
       )}
 
       {creatingTask && (

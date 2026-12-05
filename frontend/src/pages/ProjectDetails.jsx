@@ -15,36 +15,46 @@ export default function ProjectDetails({
     <main className="project-details-page">
 
       <button
+        type="button"
         className="back-button"
         onClick={() =>
-          showMembers ? setShowMembers(false) : onBack()
+          showMembers
+            ? setShowMembers(false)
+            : onBack()
         }
       >
         ← {showMembers ? 'Back to Project' : 'Back to Projects'}
       </button>
 
       {showMembers ? (
+
         <ProjectMembers
           projectId={project.project_id}
           role={project.role}
         />
+
       ) : (
+
         <>
           <div className="details-heading">
+
             <div>
               <h1>Project tasks</h1>
               <p>{project.project_name}</p>
             </div>
 
             <button
+              type="button"
               className="teal-button"
               onClick={() => setShowMembers(true)}
             >
               View Members
             </button>
+
           </div>
 
           <details className="project-overview">
+
             <summary>Project Overview</summary>
 
             <ProjectCard
@@ -53,15 +63,20 @@ export default function ProjectDetails({
               onDeleted={onDeleted}
               summaryOnly
             />
+
           </details>
 
           <section className="project-task-board">
-            <TaskList 
-                projectId={project.project_id} 
-                role={project.role}
+
+            <TaskList
+              key={project.project_id}
+              projectId={project.project_id}
+              role={project.role}
             />
+
           </section>
         </>
+
       )}
 
     </main>

@@ -3,6 +3,7 @@ import Auth from './pages/Auth'
 import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
 import ProjectDashboardCard from './components/ProjectDashboardCard'
+import TaskList from './components/TaskList'
 import './App.css'
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const [activePage, setActivePage] = useState('projects')
 
   const createDialog = useRef(null)
 
@@ -27,7 +29,9 @@ function App() {
         return response.json()
       })
       .then(data => setUser(data))
-      .catch(() => setError('Unable to connect to server'))
+      .catch(() =>
+        setError('Unable to connect to server')
+      )
       .finally(() => setLoading(false))
   }, [])
 
@@ -41,7 +45,9 @@ function App() {
         return response.json()
       })
       .then(data => setProjects(data))
-      .catch(() => setError('Unable to retrieve projects'))
+      .catch(() =>
+        setError('Unable to retrieve projects')
+      )
   }, [user])
 
   async function handleLogout() {
@@ -55,6 +61,7 @@ function App() {
       setUser(null)
       setProjects([])
       setSelectedProjectId(null)
+      setActivePage('projects')
       setError('')
     } catch {
       setError('Unable to log out')
@@ -88,8 +95,27 @@ function App() {
     )
   }
 
+  function handleViewProject(projectId) {
+    setActivePage('projects')
+    setSelectedProjectId(projectId)
+  }
+
+  function handleShowProjects() {
+    setActivePage('projects')
+    setSelectedProjectId(null)
+  }
+
+  function handleShowTasks() {
+    setActivePage('tasks')
+    setSelectedProjectId(null)
+  }
+
   if (loading) {
-    return <p className="loading-screen">Loading...</p>
+    return (
+      <p className="loading-screen">
+        Loading...
+      </p>
+    )
   }
 
   if (!user) {
@@ -97,10 +123,13 @@ function App() {
       <>
         {error && <p>{error}</p>}
 
-        <Auth onLogin={user => {
-          setError('')
-          setUser(user)
-        }} />
+        <Auth
+          onLogin={user => {
+            setError('')
+            setActivePage('projects')
+            setUser(user)
+          }}
+        />
       </>
     )
   }
@@ -117,21 +146,25 @@ function App() {
     <div className="app-layout">
 
       <aside className="sidebar">
+
         <button
           className="brand-logo"
           title="Clearspace"
           aria-label="Clearspace home"
-          onClick={() => setSelectedProjectId(null)}
+          onClick={handleShowProjects}
         >
           C
         </button>
 
         <nav className="sidebar-nav">
+
           <button
-            className="sidebar-button active"
+            className={`sidebar-button ${
+              activePage === 'projects' ? 'active' : ''
+            }`}
             title="Projects"
             aria-label="Projects"
-            onClick={() => setSelectedProjectId(null)}
+            onClick={handleShowProjects}
           >
             <svg
               width="22"
@@ -141,15 +174,76 @@ function App() {
               stroke="currentColor"
               strokeWidth="1.5"
             >
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
+              <rect
+                x="3"
+                y="3"
+                width="7"
+                height="7"
+                rx="1"
+              />
+
+              <rect
+                x="14"
+                y="3"
+                width="7"
+                height="7"
+                rx="1"
+              />
+
+              <rect
+                x="3"
+                y="14"
+                width="7"
+                height="7"
+                rx="1"
+              />
+
+              <rect
+                x="14"
+                y="14"
+                width="7"
+                height="7"
+                rx="1"
+              />
             </svg>
           </button>
+
+          <button
+            className={`sidebar-button ${
+              activePage === 'tasks' ? 'active' : ''
+            }`}
+            title="Your Tasks"
+            aria-label="Your Tasks"
+            onClick={handleShowTasks}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect
+                x="5"
+                y="3"
+                width="14"
+                height="18"
+                rx="2"
+              />
+
+              <path d="m8 9 2 2 4-4" />
+              <path d="M8 15h8" />
+              <path d="M8 18h6" />
+            </svg>
+          </button>
+
         </nav>
 
         <div className="sidebar-bottom">
+
           <button
             className="sidebar-button"
             title="Logout"
@@ -171,6 +265,7 @@ function App() {
               <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
             </svg>
           </button>
+
         </div>
       </aside>
 
@@ -178,29 +273,59 @@ function App() {
 
         <header className="topbar">
           <div className="topbar-user">
-            <span className="user-name">{user.name}</span>
-            <div className="user-avatar">{initials}</div>
+
+            <span className="user-name">
+              {user.name}
+            </span>
+
+            <div className="user-avatar">
+              {initials}
+            </div>
+
           </div>
         </header>
 
-        {error && <p className="app-error">{error}</p>}
+        {error && (
+          <p className="app-error">
+            {error}
+          </p>
+        )}
 
-        {selectedProject ? (
+        {activePage === 'tasks' ? (
+
+          <main className="your-tasks-page">
+
+            <TaskList
+              key="your-tasks"
+              projects={projects}
+              currentUserId={user.user_id ?? user.id}
+            />
+
+          </main>
+
+        ) : selectedProject ? (
+
           <div className="details-content">
+
             <ProjectDetails
               key={selectedProject.project_id}
               project={selectedProject}
               onUpdated={handleProjectUpdated}
               onDeleted={handleProjectDeleted}
-              onBack={() => setSelectedProjectId(null)}
+              onBack={handleShowProjects}
             />
+
           </div>
+
         ) : (
+
           <main className="dashboard-content">
 
             <div className="dashboard-heading">
+
               <div>
                 <h1>Current Projects</h1>
+
                 <p>
                   Track active projects, team assignments,
                   and delivery timelines.
@@ -209,27 +334,35 @@ function App() {
 
               <button
                 className="primary-button"
-                onClick={() => createDialog.current.showModal()}
+                onClick={() =>
+                  createDialog.current.showModal()
+                }
               >
                 Create New
               </button>
+
             </div>
 
             {projects.length === 0 && (
               <div className="empty-state">
                 <h3>No projects yet</h3>
-                <p>Create a project to get started.</p>
+
+                <p>
+                  Create a project to get started.
+                </p>
               </div>
             )}
 
             <div className="projects-grid">
+
               {projects.map(project => (
                 <ProjectDashboardCard
-                key={project.project_id}
-                project={project}
-                onView={setSelectedProjectId}
-              />
+                  key={project.project_id}
+                  project={project}
+                  onView={handleViewProject}
+                />
               ))}
+
             </div>
 
             <dialog
@@ -237,7 +370,9 @@ function App() {
               className="project-modal"
               aria-labelledby="create-project-title"
             >
+
               <div className="modal-heading">
+
                 <h2 id="create-project-title">
                   Create a New Project
                 </h2>
@@ -245,19 +380,27 @@ function App() {
                 <button
                   className="close-button"
                   aria-label="Close dialog"
-                  onClick={() => createDialog.current.close()}
+                  type="button"
+                  onClick={() =>
+                    createDialog.current.close()
+                  }
                 >
                   ×
                 </button>
+
               </div>
 
               <CreateProject
                 onCreated={handleProjectCreated}
-                onCancel={() => createDialog.current.close()}
+                onCancel={() =>
+                  createDialog.current.close()
+                }
               />
+
             </dialog>
 
           </main>
+
         )}
 
       </div>

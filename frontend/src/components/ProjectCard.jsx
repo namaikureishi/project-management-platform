@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import TaskList from './TaskList'
 import ProjectProgress from './ProjectProgress'
+import Leaderboard from './Leaderboard'
 
 export default function ProjectCard({
   project,
@@ -11,6 +12,7 @@ export default function ProjectCard({
   progressVersion = 0
 }) {
   const [editing, setEditing] = useState(false)
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   const [showTasks, setShowTasks] = useState(
     !onView && !summaryOnly
@@ -257,57 +259,70 @@ export default function ProjectCard({
             }
           />
 
-          {(!summaryOnly || project.role === 'Owner') && (
-            <div className="project-actions">
+          <div className="project-actions">
 
-              {!summaryOnly && (
-                onView ? (
-                  <button
-                    type="button"
-                    className="view-project-button"
-                    onClick={() =>
-                      onView(project.project_id)
-                    }
-                  >
-                    View Project
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() =>
-                      setShowTasks(previous => !previous)
-                    }
-                  >
-                    {showTasks ? 'Hide tasks' : 'Show tasks'}
-                  </button>
-                )
-              )}
+            {!summaryOnly && (
+              onView ? (
+                <button
+                  type="button"
+                  className="view-project-button"
+                  onClick={() =>
+                    onView(project.project_id)
+                  }
+                >
+                  View Project
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() =>
+                    setShowTasks(previous => !previous)
+                  }
+                >
+                  {showTasks ? 'Hide tasks' : 'Show tasks'}
+                </button>
+              )
+            )}
 
-              {project.role === 'Owner' && (
-                <>
+            <button
+              type="button"
+              className="teal-button"
+              aria-expanded={showLeaderboard}
+              onClick={() =>
+                setShowLeaderboard(previous => !previous)
+              }
+            >
+              {showLeaderboard
+                ? 'Hide leaderboard'
+                : 'Show leaderboard'}
+            </button>
 
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleOpenEdit}
-                  >
-                    Edit
-                  </button>
+            {project.role === 'Owner' && (
+              <>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleOpenEdit}
+                >
+                  Edit
+                </button>
 
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleDelete}
-                    disabled={loading}
-                  >
-                    Delete
-                  </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleDelete}
+                  disabled={loading}
+                >
+                  Delete
+                </button>
+              </>
+            )}
 
-                </>
-              )}
+          </div>
 
-            </div>
+          {showLeaderboard && (
+            <Leaderboard projectId={project.project_id} />
           )}
 
           {showTasks && !summaryOnly && (
@@ -319,7 +334,6 @@ export default function ProjectCard({
               }
             />
           )}
-
         </>
 
       )}

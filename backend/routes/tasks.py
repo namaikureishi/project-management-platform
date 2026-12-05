@@ -739,3 +739,95 @@ def leaderboard(cursor, user_id, project_id):
         row["rank"] = rank
 
     return jsonify(rows)
+
+# --------------------------------------------------------------- time tracking
+
+@tasks_bp.get("/api/tasks/<int:task_id>/time-entries")
+@db_route
+def list_time_entries(cursor, user_id, task_id):
+    task, role = load_task(cursor, user_id, task_id)
+    cursor.execute(
+        """
+        SELECT te.time_entry_id, te.start_time, te.end_time,
+               TIMESTAMPDIFF(SECOND, te.start_time, COALESCE(te.end_time, CURRENT_TIMESTAMP))
+                   AS elapsed_seconds
+        FROM TimeEntry te
+        WHERE te.task_id = %s AND te.user_id = %s
+        ORDER BY te.start_time DESC, te.time_entry_id DESC
+        """,
+        (task_id, user_id),
+    )
+    return jsonify({
+        "entries": [clean(row) for row in cursor.fetchall()],
+        "can_start": can_edit(task, role, user_id),
+    })
+
+
+@tasks_bp.post("/api/tasks/<int:task_id>/time-entries")
+@db_route
+def start_time_entry(cursor, user_id, task_id):
+    load_editable_task(cursor, user_id, task_id)
+
+    # Serialize starts for this task. The locking read sees any prior start
+    # committed while this request was waiting for the task lock.
+    cursor.execute("SELECT task_id FROM Task WHERE task_id = %s FOR UPDATE", (task_id,))
+    if cursor.fetchone() is None:
+        raise ApiError("Task not found", 404)
+
+    cursor.execute(
+        """
+        SELECT time_entry_id FROM TimeEntry
+        WHERE task_id = %s AND user_id = %s AND end_time IS NULL
+        ORDER BY time_entry_id DESC LIMIT 1 FOR UPDATE
+        """,
+        (task_id, user_id),
+    )
+    active = cursor.fetchone()
+    if active:
+        return jsonify(active)
+
+    cursor.execute(
+        "INSERT INTO TimeEntry (task_id, user_id, start_time) VALUES (%s, %s, CURRENT_TIMESTAMP)",
+        (task_id, user_id),
+    )
+    return jsonify({"time_entry_id": cursor.lastrowid}), 201
+
+
+@tasks_bp.post("/api/tasks/<int:task_id>/time-entries/<int:entry_id>/stop")
+@db_route
+def stop_time_entry(cursor, user_id, task_id, entry_id):
+    load_task(cursor, user_id, task_id)
+    conditions = (entry_id, task_id, user_id)
+    cursor.execute(
+        """
+        SELECT end_time FROM TimeEntry
+        WHERE time_entry_id = %s AND task_id = %s AND user_id = %s FOR UPDATE
+        """,
+        conditions,
+    )
+    entry = cursor.fetchone()
+    if entry is None:
+        raise ApiError("Time entry not found", 404)
+    if entry["end_time"] is None:
+        # DATETIME has whole-second precision and the schema requires end > start.
+        cursor.execute(
+            """
+            UPDATE TimeEntry
+            SET end_time = GREATEST(CURRENT_TIMESTAMP, start_time + INTERVAL 1 SECOND)
+            WHERE time_entry_id = %s AND task_id = %s AND user_id = %s
+            """,
+            conditions,
+        )
+        cursor.execute(
+            """
+            INSERT INTO ElapsedDuration (start_time, end_time, duration)
+            SELECT start_time, end_time, TIMESTAMPDIFF(MINUTE, start_time, end_time)
+            FROM TimeEntry
+            WHERE time_entry_id = %s AND task_id = %s AND user_id = %s
+            ON DUPLICATE KEY UPDATE duration = TIMESTAMPDIFF(
+                MINUTE, ElapsedDuration.start_time, ElapsedDuration.end_time
+            )
+            """,
+            conditions,
+        )
+    return jsonify({"time_entry_id": entry_id})

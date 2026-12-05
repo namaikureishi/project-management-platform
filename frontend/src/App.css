@@ -3,6 +3,6 @@
 @import "./components/ProjectDashboardCard.css";
 @import "./components/ProjectProgress.css";
 @import "./components/CreateProject.css";
-@import "./pages/ProjectDetails.css";
+@import "./components/ProjectDetails.css";
 @import "./components/ProjectMembers.css";
-@import "./YourTasks.css";
+@import "./pages/YourTasks.css";

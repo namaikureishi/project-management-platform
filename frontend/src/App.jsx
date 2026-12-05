@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Auth from './pages/Auth'
 import NewPassword from './pages/NewPassword'
+import Profile from './pages/Profile'
 import ProjectDetails from './pages/ProjectDetails'
 import CreateProject from './components/CreateProject'
 import ProjectCard from './components/ProjectCard'
@@ -12,6 +13,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const [showProfile, setShowProfile] = useState(false)
 
   const selectedProject = projects.find(
     project => project.project_id === selectedProjectId
@@ -111,13 +113,21 @@ function App() {
       </>
     )
   }
-
+    if (showProfile) {
+    return (
+      <Profile
+        user={user}
+        onUpdated={setUser}
+        onBack={() => setShowProfile(false)}
+      />
+    )
+  }
   return (
     <>
       <header>
         <h1>Project Management Platform</h1>
         <h2>Welcome, {user.name}!</h2>
-
+        <button onClick={() => setShowProfile(true)}>My Profile</button>
         <button onClick={handleLogout}>Logout</button>
       </header>
 

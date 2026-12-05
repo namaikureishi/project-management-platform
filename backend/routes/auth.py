@@ -3,6 +3,11 @@ from flask import Blueprint, request, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from pymysql.err import IntegrityError
 from db import get_connection
+import smtplib
+import ssl
+from email.message import EmailMessage
+import os
+from urllib.parse import urlencode
 import secrets
 import hashlib
 from datetime import datetime, timedelta
@@ -128,6 +133,37 @@ def get_current_user():
 def logout():
     session.clear()
     return jsonify({"message": "Logged out successfully"})
+def send_reset_email(email, token):
+    smtp_email = os.getenv("SMTP_EMAIL")
+    smtp_password = os.getenv("SMTP_PASSWORD")
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    app_url = os.getenv("APP_URL")
+
+    if not all((smtp_email, smtp_password, app_url)):
+        raise RuntimeError("Email service is not configured")
+
+    reset_link = (
+        app_url.rstrip("/") + "/?" +
+        urlencode({"token": token})
+    )
+
+    message = EmailMessage()
+    message["Subject"] = "Reset Your Password"
+    message["From"] = smtp_email
+    message["To"] = email
+
+    message.set_content(
+        "You requested a password reset.\n\n"
+        f"Reset your password: {reset_link}\n\n"
+        "This link expires in 30 minutes.\n"
+        "If you did not request this, ignore this email."
+    )
+
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+        server.starttls(context=ssl.create_default_context())
+        server.login(smtp_email, smtp_password)
+        server.send_message(message)
 @auth.post("/forgot-password")
 def forgot_password():
     data = request.get_json(silent=True)
@@ -154,7 +190,10 @@ def forgot_password():
 
             user = cursor.fetchone()
 
+            print("User found:", bool(user))
+
             if user:
+                print("Generating reset token")
                 token = secrets.token_urlsafe(32)
                 hashed_token = hashlib.sha256(
                     token.encode()
@@ -169,6 +208,23 @@ def forgot_password():
 
         connection.commit()
 
+        if user:
+            try:
+                print("Attempting to send reset email", flush=True)
+                send_reset_email(user["email"], token)
+                print("Gmail accepted email", flush=True)
+
+            except smtplib.SMTPAuthenticationError:
+                print("Gmail authentication failed")
+
+            except smtplib.SMTPException as error:
+                print("SMTP error:", type(error).__name__)
+
+            except OSError:
+                print("Unable to connect to Gmail")
+
+            except (RuntimeError, ValueError):
+                print("Email configuration is missing or invalid")
         return jsonify({
             "message": "If an account exists with this email, a password reset link will be sent."
         })
@@ -176,6 +232,74 @@ def forgot_password():
     except IntegrityError:
         connection.rollback()
         return jsonify({"error": "Unable to process request"}), 500
+
+    finally:
+        connection.close()
+@auth.post("/reset-password")
+def reset_password():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request"}), 400
+
+    token = data.get("token")
+    password = data.get("password")
+
+    if not isinstance(token, str) or not token:
+        return jsonify({"error": "Reset token is required"}), 400
+
+    if not isinstance(password, str) or len(password) < 8:
+        return jsonify({"error": "Password must be at least 8 characters"}), 400
+
+    hashed_token = hashlib.sha256(
+        token.encode()
+    ).hexdigest()
+
+    hashed_password = generate_password_hash(password)
+    connection = get_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT request_id, user_id
+                FROM PasswordResetToken
+                WHERE reset_token = %s
+                AND expires_at > NOW()
+                AND used_at IS NULL
+                FOR UPDATE
+            """, (hashed_token,))
+
+            reset_request = cursor.fetchone()
+
+            if not reset_request:
+                connection.rollback()
+                return jsonify({
+                    "error": "Invalid or expired reset token"
+                }), 400
+
+            cursor.execute("""
+                UPDATE `User`
+                SET password = %s
+                WHERE user_id = %s
+            """, (hashed_password, reset_request["user_id"]))
+
+            cursor.execute("""
+                UPDATE PasswordResetToken
+                SET used_at = NOW()
+                WHERE user_id = %s
+                AND used_at IS NULL
+            """, (reset_request["user_id"],))
+
+        connection.commit()
+        session.clear()
+
+        return jsonify({
+            "message": "Password reset successfully"
+        })
+
+    except IntegrityError:
+        connection.rollback()
+        return jsonify({"error": "Unable to reset password"}), 500
 
     finally:
         connection.close()

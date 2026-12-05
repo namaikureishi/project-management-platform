@@ -71,7 +71,7 @@
 }
 
 .project-overview > summary {
-  padding: 16px 20px;
+  padding: 14px 20px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
@@ -85,6 +85,155 @@
 
 .project-task-board {
   margin-top: 24px;
+}
+
+/* Overview header: name, role and actions */
+
+.overview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.overview-title {
+  min-width: 0;
+}
+
+.overview-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.project-overview .overview-title-row h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.overview-action {
+  padding: 7px 14px;
+  border: 1px solid #bdcbed;
+  border-radius: 6px;
+  background: #f9faff;
+  color: #5575dc;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.overview-action:hover:not(:disabled) {
+  background: #e6edff;
+}
+
+.overview-action.is-active {
+  border-color: #92a8e2;
+  background: #e6edff;
+  color: #3555cc;
+}
+
+.overview-action.is-primary {
+  border-color: #3555cc;
+  background: var(--button-gradient);
+  color: #ffffff;
+}
+
+.overview-action.is-danger {
+  border-color: #fecaca;
+  background: #ffffff;
+  color: #dc2626;
+}
+
+.overview-action.is-danger:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+/* Stat tiles: start, due, progress */
+
+.overview-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 12px;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #dde5f6;
+  border-radius: 8px;
+  background: #f4f7ff;
+}
+
+.stat-label {
+  color: #7183a5;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 12px;
+}
+
+.stat-value {
+  color: #24375c;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.stat-note {
+  color: #7183a5;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stat-note.is-normal {
+  color: #5f7196;
+}
+
+.stat-note.is-soon {
+  color: #92400e;
+}
+
+.stat-note.is-overdue {
+  color: #b91c1c;
+}
+
+.stat-progress progress {
+  margin: 6px 0;
+}
+
+/* Leaderboard opens full width below the stats */
+
+.project-overview .project-leaderboard {
+  max-width: none;
+  margin: 20px 0 0;
+}
+
+@media (max-width: 800px) {
+  .overview-header {
+    flex-direction: column;
+  }
+
+  .overview-actions {
+    justify-content: flex-start;
+  }
+
+  .overview-stats {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Responsive layout */

@@ -4,6 +4,7 @@ export default function ProjectProgress({
   projectId,
   showTasks,
   compact = false,
+  variant = 'default',
   onProgress,
   progressVersion = 0
 }) {
@@ -48,6 +49,53 @@ export default function ProjectProgress({
     onProgress,
     progressVersion
   ])
+
+  if (variant === 'tile') {
+    if (error) {
+      return (
+        <div className="stat-tile stat-progress">
+          <span className="stat-label">Progress</span>
+          <span className="stat-note is-overdue" role="alert">{error}</span>
+          <button
+            type="button"
+            className="overview-action"
+            onClick={() => setRefreshKey(previous => previous + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      )
+    }
+
+    if (!progress) {
+      return (
+        <div className="stat-tile stat-progress">
+          <span className="stat-label">Progress</span>
+          <span className="stat-note">Loading…</span>
+        </div>
+      )
+    }
+
+    return (
+      <div className="stat-tile stat-progress">
+        <span className="stat-label">Progress</span>
+
+        <strong className="stat-value">{progress.progress}%</strong>
+
+        <progress
+          value={progress.progress}
+          max="100"
+          aria-label="Project completion"
+        />
+
+        <span className="stat-note">
+          {progress.completed_tasks} of {progress.total_tasks} tasks completed
+          {' · '}
+          {progress.remaining_tasks} remaining
+        </span>
+      </div>
+    )
+  }
 
   if (error) {
     return (

@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import './TaskModal.css'
 
 const PRIORITIES = ['Low', 'Medium', 'High']
+const QUICK_LABELS = ['Needs review', 'Needs feedback', 'Blocked', 'Demo']
 
 export default function TaskModal({
   task = null,
   members = [],
+  categorySuggestions = [],
   canAssign = false,
   busy = false,
   error = '',
@@ -17,6 +19,8 @@ export default function TaskModal({
   onCancel
 }) {
   const dialogRef = useRef(null)
+  const labelsRef = useRef(null)
+  const categoryListId = useId()
   const [validationError, setValidationError] = useState('')
 
   const isEditing = Boolean(task)
@@ -28,6 +32,18 @@ export default function TaskModal({
       dialog.showModal()
     }
   }, [])
+
+  function addQuickLabel(event) {
+    const label = event.target.value
+    const field = labelsRef.current
+    if (!label || !field) return
+
+    const existing = field.value.split('\n').map(value => value.trim()).filter(Boolean)
+    if (!existing.some(value => value.toLowerCase() === label.toLowerCase())) {
+      field.value = [...existing, label].join('\n')
+    }
+    event.target.value = ''
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -56,6 +72,14 @@ export default function TaskModal({
       return
     }
 
+    const labelInput = fields.get('labels')
+    const labels = labelInput.split('\n').map(label => label.trim()).filter(Boolean)
+
+    if (labels.some(label => label.length > 100)) {
+      setValidationError('Each label can have up to 100 characters.')
+      return
+    }
+
     const values = {
       title,
       description: fields.get('description').trim(),
@@ -63,6 +87,10 @@ export default function TaskModal({
       due_date: dueDate,
       priority: fields.get('priority') || null,
       category: fields.get('category').trim() || null
+    }
+
+    if (!isEditing || labelInput !== (task.labels ?? []).join('\n')) {
+      values.labels = labels
     }
 
     if (canAssign && fields.has('assignee_id')) {
@@ -292,10 +320,38 @@ export default function TaskModal({
               <input
                 name="category"
                 defaultValue={task?.category || ''}
-                placeholder="None"
+                list={categoryListId}
+                placeholder="Select or type a category"
                 maxLength={50}
               />
 
+              <datalist id={categoryListId}>
+                {categorySuggestions.map(category => (
+                  <option key={category} value={category} />
+                ))}
+              </datalist>
+
+            </label>
+
+            <label className="task-detail-row">
+              <span>Labels</span>
+              <textarea
+                ref={labelsRef}
+                name="labels"
+                rows={2}
+                defaultValue={(task?.labels ?? []).join('\n')}
+                placeholder="One label per line"
+              />
+            </label>
+
+            <label className="task-detail-row">
+              <span>Quick labels</span>
+              <select defaultValue="" onChange={addQuickLabel} disabled={busy}>
+                <option value="">Add a label</option>
+                {QUICK_LABELS.map(label => (
+                  <option key={label} value={label}>{label}</option>
+                ))}
+              </select>
             </label>
 
           </div>

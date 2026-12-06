@@ -1,4 +1,5 @@
 import './TaskDiscussion.css'
+import UserAvatar from './UserAvatar.jsx'
 
 const avatarColors = [
   '#211b38',
@@ -117,8 +118,9 @@ export default function TaskComments({ discussion }) {
                     avatarColors[comment.user_id % avatarColors.length]
                 }}
               >
+              <UserAvatar key={comment.user_id} userId={comment.user_id}>
                 {initials(comment.author)}
-              </div>
+              </UserAvatar>              </div>
 
               <div className="comment-body">
                 <div className="comment-meta">

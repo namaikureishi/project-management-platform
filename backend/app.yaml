@@ -12,6 +12,10 @@ env_variables:
   DB_NAME: "managementapp"   
   INSTANCE_CONNECTION_NAME: "project-management-app-516323:us-east4:proj-manage"
   ATTACHMENTS_BUCKET: "project-management-app-516323-attachments"
+  SMTP_EMAIL: "helperpmsupport@gmail.com"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  APP_URL: "https://project-management-app-516323.uk.r.appspot.com"
 
 handlers:
   - url: /.*

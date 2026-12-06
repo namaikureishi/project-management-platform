@@ -5,6 +5,7 @@ import DeleteTaskModal from './DeleteTaskModal'
 import InviteUserModal from './InviteUserModal'
 import TaskDetails from '../pages/TaskDetails'
 import './Kanban.css'
+import UserAvatar from './UserAvatar.jsx'
 
 const STATUSES = ['To Do', 'In Progress', 'In Review', 'Done']
 const PRIORITIES = ['Low', 'Medium', 'High']
@@ -1018,7 +1019,9 @@ function TaskList({
                               task.assignee_name || 'Unassigned'
                             }`}
                           >
-                            {getInitials(task.assignee_name)}
+                            <UserAvatar key={task.assignee_id} userId={task.assignee_id}>
+                          {getInitials(task.assignee_name)}
+                          </UserAvatar>
                           </span>
 
                         </div>

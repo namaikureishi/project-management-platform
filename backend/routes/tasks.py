@@ -714,7 +714,36 @@ def leaderboard(cursor, user_id, project_id):
     avg_early_days: average days between completion and due date
     (positive = early, negative = late). Same formula as the Is_on data.
     """
-    require_role(cursor, user_id, project_id)
+    # Lock before reading the standings so refreshes for the same project
+    # cannot overwrite one another with an older snapshot.
+    cursor.execute(
+        """
+        SELECT p.project_name
+        FROM Project p
+        JOIN Belongs_to b ON b.project_id = p.project_id
+        WHERE p.project_id = %s AND b.user_id = %s
+        FOR UPDATE
+        """,
+        (project_id, user_id),
+    )
+    project = cursor.fetchone()
+    if project is None:
+        raise ApiError("Project not found", 404)
+
+    name = project["project_name"][:100]
+    cursor.execute(
+        """
+        INSERT INTO Leaderboard (project_id, name)
+        VALUES (%s, %s)
+        ON DUPLICATE KEY UPDATE name = %s
+        """,
+        (project_id, name, name),
+    )
+    cursor.execute(
+        "SELECT leaderboard_id FROM Leaderboard WHERE project_id = %s",
+        (project_id,),
+    )
+    leaderboard_id = cursor.fetchone()["leaderboard_id"]
 
     cursor.execute(
         """
@@ -749,7 +778,34 @@ def leaderboard(cursor, user_id, project_id):
             rank, previous = position, row["performance"]
         row["rank"] = rank
 
-    return jsonify(rows)
+    cursor.execute("DELETE FROM Is_on WHERE leaderboard_id = %s", (leaderboard_id,))
+    if rows:
+        cursor.executemany(
+            """
+            INSERT INTO Is_on
+                (leaderboard_id, user_id, `rank`, completed_tasks, avg_early_days, performance)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            [
+                (leaderboard_id, row["user_id"], row["rank"], row["completed_tasks"],
+                 row["avg_early_days"], row["performance"])
+                for row in rows
+            ],
+        )
+
+    cursor.execute(
+        """
+        SELECT i.user_id, u.name, i.`rank`, i.completed_tasks,
+               i.avg_early_days, i.performance
+        FROM Leaderboard l
+        JOIN Is_on i ON i.leaderboard_id = l.leaderboard_id
+        JOIN `User` u ON u.user_id = i.user_id
+        WHERE l.project_id = %s
+        ORDER BY i.`rank`, u.name, i.user_id
+        """,
+        (project_id,),
+    )
+    return jsonify([clean(row) for row in cursor.fetchall()])
 
 # --------------------------------------------------------------- time tracking
 

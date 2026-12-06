@@ -297,7 +297,7 @@ export default function ProjectCard({
                   setShowLeaderboard(previous => !previous)
                 }
               >
-                🏆 Leaderboard
+                Leaderboard
               </button>
 
               {project.role === 'Owner' && (

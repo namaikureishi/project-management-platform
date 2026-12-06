@@ -295,8 +295,7 @@ select.secondary-button {
 .task-details-card,
 .kanban-task-card,
 .project-overview,
-.members-section,
-.project-leaderboard {
+.members-section {
   border: 2px solid #c3d0f1;
   border-radius: 9px;
   background: #ffffffed;
@@ -306,11 +305,6 @@ select.secondary-button {
 .projects-grid .project-card:hover,
 .kanban-task-card:hover {
   border-color: #92a8e2;
-}
-
-.project-leaderboard {
-  background: #ffffffed;
-  color: #24375c;
 }
 
 .project-card h3,

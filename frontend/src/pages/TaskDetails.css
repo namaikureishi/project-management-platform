@@ -119,9 +119,12 @@
 .task-details-actions {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
 }
 
+.task-details-time,
 .task-details-edit,
 .task-details-delete {
   padding: 8px 18px;
@@ -130,6 +133,31 @@
   font-size: 14px;
   font-weight: 800;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Time tracking: mint, like the timer's own "running" colours */
+.task-details-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--task-mint-ink);
+  background: linear-gradient(180deg, #6cc3aa, #4fae95);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 var(--task-mint-ink);
+  color: #ffffff;
+}
+
+.task-details-time-dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: task-time-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes task-time-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .task-details-edit {
@@ -146,6 +174,12 @@
   color: var(--task-blush-ink);
 }
 
+.task-details-time:hover:not(:disabled) {
+  background: linear-gradient(180deg, #7bcdb5, #5bb89f);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 var(--task-mint-ink);
+  transform: translateY(-2px);
+}
+
 .task-details-edit:hover:not(:disabled) {
   background: linear-gradient(180deg, #7895ff, #5577f3);
   box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 var(--task-blue-dark);
@@ -158,6 +192,7 @@
   transform: translateY(-2px);
 }
 
+.task-details-time:active:not(:disabled),
 .task-details-edit:active:not(:disabled),
 .task-details-delete:active:not(:disabled) {
   box-shadow: none;
@@ -464,11 +499,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .task-details-time,
   .task-details-edit,
   .task-details-delete {
     transition: none;
   }
 
+  .task-details-time-dot {
+    animation: none;
+  }
+
+  .task-details-time:hover:not(:disabled),
   .task-details-edit:hover:not(:disabled),
   .task-details-delete:hover:not(:disabled) {
     transform: none;

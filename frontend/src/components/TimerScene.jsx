@@ -1,21 +1,21 @@
-import Mascot from './Mascot'
+import { JumpingBunny, SleepingBunny } from './BunnySprites'
 import './TimerScene.css'
 
-// A little decorative scene for the time tracking card: the bunny hops
-// along while the pixel grass scrolls past, like the Chrome dino game.
-// It plays all the time as an idle animation and speeds up while a
-// timer is running.
+// A little decorative scene for the time tracker window.
+// Timer stopped: the bunny sleeps (with floating Zs) and the grass is still.
+// Timer running: the bunny hops along while the pixel grass scrolls past,
+// like the Chrome dino game.
 export default function TimerScene({ running = false }) {
   return (
     <div
-      className={`timer-scene ${running ? 'is-running' : ''}`}
+      className={`timer-scene ${running ? 'is-running' : 'is-sleeping'}`}
       aria-hidden="true"
     >
       <div className="timer-scene-clouds" />
 
       <div className="timer-scene-bunny-wrap">
         <div className="timer-scene-shadow" />
-        <Mascot className="timer-scene-bunny" />
+        {running ? <JumpingBunny /> : <SleepingBunny />}
       </div>
 
       <div className="timer-scene-ground" />

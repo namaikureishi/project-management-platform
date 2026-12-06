@@ -87,6 +87,12 @@ export default function TaskDetails({
         </div>
 
         <div className="task-details-actions">
+          <TaskTimer
+            key={task.task_id}
+            taskId={task.task_id}
+            taskTitle={task.title}
+          />
+
           <button
             type="button"
             className="task-details-edit"
@@ -221,11 +227,6 @@ export default function TaskDetails({
             )}
           </div>
 
-        </section>
-
-        <section className="task-details-card task-time-tracking">
-          <h3>Time tracking</h3>
-          <TaskTimer key={task.task_id} taskId={task.task_id} />
         </section>
 
         <TaskAttachments discussion={discussion} />

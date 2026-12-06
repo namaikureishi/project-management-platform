@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TimerScene from './TimerScene'
 import './TaskTimer.css'
 
 async function request(url, options) {
@@ -117,6 +118,8 @@ export default function TaskTimer({ taskId }) {
 
   return (
     <div className="task-timer">
+
+      <TimerScene running={Boolean(active)} />
 
       {!current && (
         <p className="task-timer-status" role="status">

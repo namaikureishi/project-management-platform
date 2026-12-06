@@ -7,6 +7,22 @@ import './TaskDetails.css'
 
 const STATUSES = ['To Do', 'In Progress', 'In Review', 'Done']
 
+function getInitials(name) {
+  if (!name) return '—'
+
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0])
+    .join('')
+    .toUpperCase()
+}
+
+function statusSlug(status) {
+  return status.toLowerCase().replace(/\s+/g, '-')
+}
+
 export default function TaskDetails({
   task,
   busy,
@@ -47,10 +63,24 @@ export default function TaskDetails({
         ← Back to Project Tasks
       </button>
 
+      <div className="task-window">
+
+      <div className="task-window-bar" aria-hidden="true">
+        <span>♡ task_details.exe</span>
+
+        <span className="task-window-controls">
+          <span>−</span>
+          <span>□</span>
+          <span>×</span>
+        </span>
+      </div>
+
+      <div className="task-window-body">
+
       <div className="task-details-header">
         <div>
           <p className="task-details-caption">
-            Task Details
+            ✧ Task Details
           </p>
 
           <h1>{task.title}</h1>
@@ -59,7 +89,7 @@ export default function TaskDetails({
         <div className="task-details-actions">
           <button
             type="button"
-            className="secondary-button"
+            className="task-details-edit"
             disabled={busy}
             onClick={onEdit}
           >
@@ -128,6 +158,7 @@ export default function TaskDetails({
 
             <select
               aria-label="Task status"
+              className={`task-status-select status-${statusSlug(task.status)}`}
               value={task.status}
               disabled={busy}
               onChange={event =>
@@ -144,9 +175,16 @@ export default function TaskDetails({
 
           <div className="task-metadata-row">
             <span>Assignee</span>
-            <strong>
-              {task.assignee_name || 'Unassigned'}
-            </strong>
+            {task.assignee_name ? (
+              <strong className="task-assignee">
+                <span className="task-assignee-avatar" aria-hidden="true">
+                  {getInitials(task.assignee_name)}
+                </span>
+                {task.assignee_name}
+              </strong>
+            ) : (
+              <strong>Unassigned</strong>
+            )}
           </div>
 
           <div className="task-metadata-row">
@@ -174,14 +212,18 @@ export default function TaskDetails({
           <div className="task-metadata-row">
             <span>Category</span>
 
-            <strong>
-              {task.category || 'None'}
-            </strong>
+            {task.category ? (
+              <span className="task-category">
+                {task.category}
+              </span>
+            ) : (
+              <strong>None</strong>
+            )}
           </div>
 
         </section>
 
-        <section className="task-time-tracking">
+        <section className="task-details-card task-time-tracking">
           <h3>Time tracking</h3>
           <TaskTimer key={task.task_id} taskId={task.task_id} />
         </section>
@@ -189,6 +231,9 @@ export default function TaskDetails({
         <TaskAttachments discussion={discussion} />
 
         </aside>
+      </div>
+
+      </div>
       </div>
     </section>
   )

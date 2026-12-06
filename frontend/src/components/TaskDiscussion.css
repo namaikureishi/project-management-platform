@@ -36,30 +36,33 @@
 }
 
 .comment-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  color: #ffffff;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #c3d0f1;
+  border-radius: 10px;
+  background: #f4f7ff;
+  box-shadow: 2px 2px 0 #a6b7e53d;
+  color: #5575dc;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
   font-size: 12px;
   font-weight: 600;
 }
 
 .comment-avatar-you {
-  background: #e6edff;
-  color: #5575dc;
+  border-style: dashed;
+  box-shadow: none;
 }
 
 .comment-body {
   flex: 1;
   min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid #dde5f6;
-  border-radius: 8px;
-  background: #f4f7ff;
+  padding: 11px 14px;
+  border: 2px solid #dde5f6;
+  border-radius: 10px;
+  background: #f9faff;
 }
 
 .comment-meta {
@@ -72,7 +75,9 @@
 
 .comment-author {
   color: #24375c;
-  font-weight: 800;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .comment-time {
@@ -109,7 +114,9 @@
   flex: 1;
   min-width: 0;
   resize: vertical;
-  padding: 9px 12px;
+  padding: 10px 12px;
+  border: 2px solid #dde5f6;
+  border-radius: 10px;
   font-size: 14px;
 }
 
@@ -161,17 +168,17 @@
   gap: 10px;
   min-width: 0;
   padding: 9px 12px;
-  border: 1px solid #dde5f6;
-  border-radius: 8px;
-  background: #f4f7ff;
+  border: 2px solid #dde5f6;
+  border-radius: 10px;
+  background: #ffffff;
   color: #24375c;
   text-decoration: none;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 a.attachment-link:hover {
-  background: #e6edff;
-  border-color: #bdcbed;
+  background: #f4f7ff;
+  border-color: #92a8e2;
 }
 
 .attachment-icon {
@@ -197,8 +204,13 @@ a.attachment-link:hover {
 }
 
 .attachment-type {
-  color: #7183a5;
-  font-size: 11px;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 20px;
+  background: #e6edff;
+  color: #5575dc;
+  font-size: 10px;
+  font-weight: 800;
 }
 
 .attachment-download {
@@ -270,10 +282,12 @@ a.attachment-link:hover .attachment-download {
 }
 
 .attachment-upload {
-  padding: 8px 12px;
+  padding: 9px 12px;
   border: 1px solid #bdcbed;
   border-radius: 6px;
   background: #f9faff;
+  color: #3555cc;
+  font-weight: 800;
 }
 
 .attachment-upload:hover:not(:disabled) {

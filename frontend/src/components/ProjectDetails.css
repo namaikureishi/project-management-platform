@@ -32,20 +32,46 @@
 .details-heading {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 20px;
-  margin-bottom: 28px;
+  margin-bottom: clamp(20px, 4vw, 28px);
 }
 
-.details-heading h1 {
-  font-size: 24px;
-  font-weight: 650;
+.details-title {
+  min-width: 0;
+}
+
+.details-caption {
   margin-bottom: 6px;
+  color: #5575dc;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+  letter-spacing: 0.5px;
 }
 
-.details-heading p {
-  color: #7183a5;
-  font-size: 13px;
+.details-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+/* The project name is the loudest thing on the page: biggest size and
+   heaviest weight, with a soft pixel drop shadow. */
+.project-window .details-title h1 {
+  margin: 0;
+  color: #24375c;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0 #d5dfff;
+  overflow-wrap: anywhere;
+}
+
+.details-title .role-badge {
+  padding: 4px 12px;
+  font-size: 12px;
 }
 
 /* Project details spacing */
@@ -71,20 +97,26 @@
 }
 
 .project-overview > summary {
-  padding: 14px 20px;
+  padding: 12px 20px;
   cursor: pointer;
+  color: #5575dc;
+  font-family: 'Pixelify Sans', monospace;
   font-size: 14px;
   font-weight: 500;
-  color: #3a4d75;
+  letter-spacing: 0.5px;
 }
 
 .project-overview > .project-card {
   padding: 24px;
-  border-top: 1px solid #d3dcf3;
+  border-top: 2px dashed #dde5f6;
 }
 
 .project-task-board {
   margin-top: 24px;
+}
+
+.project-window .project-task-board {
+  margin-top: 0;
 }
 
 /* Overview header: name, role and actions */
@@ -149,14 +181,69 @@
   color: #ffffff;
 }
 
+/* Leaderboard / Edit / Delete: same chunky buttons as the task page
+   (mint, blue, blush). */
+.overview-action.is-leaderboard,
+.overview-action.is-edit,
 .overview-action.is-danger {
-  border-color: #fecaca;
-  background: #ffffff;
-  color: #dc2626;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.overview-action.is-leaderboard {
+  border: 1px solid #3f8f7a;
+  background: linear-gradient(180deg, #6cc3aa, #4fae95);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #3f8f7a;
+  color: #ffffff;
+}
+
+.overview-action.is-edit {
+  border: 1px solid #3555cc;
+  background: var(--button-gradient);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #3555cc;
+  color: #ffffff;
+}
+
+.overview-action.is-danger {
+  border: 1px solid #edc2d0;
+  background: #fff0f4;
+  box-shadow: 0 3px 0 #edc2d0;
+  color: #b34d6c;
+}
+
+.overview-action.is-leaderboard:hover:not(:disabled) {
+  background: linear-gradient(180deg, #7bcdb5, #5bb89f);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 #3f8f7a;
+  transform: translateY(-2px);
+}
+
+.overview-action.is-edit:hover:not(:disabled) {
+  background: var(--button-gradient-hover);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 5px 0 #3555cc;
+  transform: translateY(-2px);
 }
 
 .overview-action.is-danger:hover:not(:disabled) {
-  background: #fef2f2;
+  background: #ffe3eb;
+  box-shadow: 0 5px 0 #edc2d0;
+  transform: translateY(-2px);
+}
+
+.overview-action.is-leaderboard:active:not(:disabled),
+.overview-action.is-edit:active:not(:disabled),
+.overview-action.is-danger:active:not(:disabled),
+.overview-action.is-leaderboard.is-active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.overview-action.is-leaderboard.is-active {
+  border-color: #3f8f7a;
+  background: linear-gradient(180deg, #4fae95, #5bb89f);
+  color: #ffffff;
 }
 
 /* Stat tiles: start, due, progress */
@@ -174,16 +261,31 @@
   gap: 4px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid #dde5f6;
-  border-radius: 8px;
+  border: 2px solid #dde5f6;
+  border-radius: 9px;
   background: #f4f7ff;
 }
 
 .stat-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: #7183a5;
   font-family: 'Pixelify Sans', monospace;
   font-size: 12px;
 }
+
+/* Little coloured pixel before each label */
+.stat-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--stat-accent, #8fa9ee);
+}
+
+.overview-stats > :nth-child(1) { --stat-accent: #8fa9ee; }
+.overview-stats > :nth-child(2) { --stat-accent: #f3b8d0; }
+.overview-stats > :nth-child(3) { --stat-accent: #6cc3aa; }
 
 .stat-value {
   color: #24375c;
@@ -215,11 +317,161 @@
   margin: 6px 0;
 }
 
+/* Chunky segmented bar. Only the stripe overlay and sizing are set here,
+   so the green / amber / red fill colours still come from ProjectProgress. */
+.project-overview .stat-progress progress {
+  height: 12px;
+  border: 2px solid #c3d0f1;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.project-overview .stat-progress progress::-webkit-progress-bar {
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.project-overview .stat-progress progress::-webkit-progress-value {
+  border-radius: 20px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    #ffffff55 8px 10px
+  );
+}
+
+.project-overview .stat-progress progress::-moz-progress-bar {
+  border-radius: 20px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    #ffffff55 8px 10px
+  );
+}
+
 /* Leaderboard opens full width below the stats */
 
 .project-overview .project-leaderboard {
   max-width: none;
   margin: 20px 0 0;
+}
+
+/* ---------- Project window (same family as the task window) ---------- */
+
+.project-window {
+  overflow: hidden;
+  border: 2px solid #92a8e2;
+  border-radius: 9px;
+  background: #ffffffed;
+  box-shadow:
+    0 0 0 3px #ffffff80,
+    6px 6px 0 #a6b7e53d,
+    0 12px 30px #7188c224;
+  color: #24375c;
+}
+
+.project-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 2px solid #92a8e2;
+  background: linear-gradient(90deg, #4668ed, #8fa9ee);
+  color: #ffffff;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.project-window-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.project-window-controls span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 18px;
+  border: 1px solid #718ac9;
+  background: #e6edff;
+  box-shadow: inset 1px 1px 0 #ffffff;
+  color: #46639f;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.project-window-body {
+  padding: clamp(18px, 4vw, 32px);
+}
+
+/* While a single task is open, the task's own window takes over */
+.project-window.is-task-open {
+  overflow: visible;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.project-window.is-task-open > .project-window-bar {
+  display: none;
+}
+
+.project-window.is-task-open > .project-window-body {
+  padding: 0;
+}
+
+/* ---------- Task board inside the window ---------- */
+
+.project-window .kanban-toolbar h2 {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.project-window .kanban-column {
+  padding: 12px;
+  border: 2px solid #dde5f6;
+  border-radius: 9px;
+  background: #f4f7ff;
+}
+
+.project-window .kanban-column:nth-child(1) { --lane-accent: #8fa9ee; }
+.project-window .kanban-column:nth-child(2) { --lane-accent: #f3b8d0; }
+.project-window .kanban-column:nth-child(3) { --lane-accent: #6cc3aa; }
+
+.project-window .kanban-column-heading > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-window .kanban-column-heading > span:first-child::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--lane-accent, #8fa9ee);
+}
+
+.project-window .column-count {
+  padding: 2px 9px;
+  border: 1px solid #c3d0f1;
+  background: #ffffff;
+  color: #5575dc;
+}
+
+.project-window .empty-column {
+  background: #ffffffb3;
+}
+
+/* The lane padding eats into the horizontally scrolling phone columns,
+   so give them a bit more room than the default 220px. */
+@media (max-width: 900px) {
+  .project-window .kanban-board {
+    grid-template-columns: repeat(3, minmax(270px, 1fr));
+  }
 }
 
 @media (max-width: 800px) {
@@ -246,6 +498,10 @@
   .details-heading {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .project-window-body {
+    padding: 16px;
   }
 
   .project-details-page > .project-card {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ProjectProgress from './ProjectProgress'
+import UserAvatar from './UserAvatar'
 
 const avatarColors = [
   '#ede9fe',
@@ -164,8 +165,10 @@ export default function ProjectDashboardCard({ project, onView }) {
                     ]
                 }}
               >
-                {getInitials(member.name)}
-              </span>
+            <UserAvatar key={member.user_id} userId={member.user_id}>
+              {getInitials(member.name)}
+            </UserAvatar>
+            </span>
             ))}
 
             {members && members.length > 4 && (

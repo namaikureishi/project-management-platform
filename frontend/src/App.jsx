@@ -10,6 +10,7 @@ import Leaderboard from './components/Leaderboard'
 import Mascot from './components/Mascot'
 import './App.css'
 import './theme.css'
+import UserAvatar from './components/UserAvatar.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -344,8 +345,10 @@ function App() {
             </span>
 
             <div className="user-avatar">
-              {initials}
-            </div>
+            <UserAvatar key={user.user_id} userId={user.user_id}>
+               {initials}
+              </UserAvatar>
+              </div>
 
             <button
               type="button"

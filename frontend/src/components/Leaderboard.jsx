@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './Leaderboard.css'
+import UserAvatar from './UserAvatar.jsx'
 
 function timingLabel(days) {
   if (days === 0) return '0 days'
@@ -109,7 +110,9 @@ export default function Leaderboard({ projectId }) {
                       </>
                     )}
                     <span className="project-leaderboard__avatar project-leaderboard__avatar--large" aria-hidden="true">
-                      {initials(row.name)}
+                      <UserAvatar key={row.user_id} userId={row.user_id}>
+                                {initials(row.name)}
+                      </UserAvatar>
                     </span>
                   </span>
                   <strong className="project-leaderboard__name">{row.name}</strong>
@@ -143,11 +146,15 @@ export default function Leaderboard({ projectId }) {
                       <tr key={row.user_id}>
                         <td className="project-leaderboard__place-number">{row.rank}</td>
                         <th scope="row">
-                          <span className="project-leaderboard__member">
-                            <span className="project-leaderboard__avatar" aria-hidden="true">{initials(row.name)}</span>
-                            {row.name}
+                        <span className="project-leaderboard__member">
+                          <span className="project-leaderboard__avatar" aria-hidden="true">
+                            <UserAvatar key={row.user_id} userId={row.user_id}>
+                              {initials(row.name)}
+                            </UserAvatar>
                           </span>
-                        </th>
+                          {row.name}
+                        </span>
+                      </th>
                         <td>{timingLabel(row.avg_early_days)}</td>
                         <td>{row.completed_tasks}</td>
                         <td>

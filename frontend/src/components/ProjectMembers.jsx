@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import UserAvatar from './UserAvatar'
 
 function ProjectMembers({ projectId, role }) {
   const [members, setMembers] = useState([])
@@ -218,7 +219,9 @@ function ProjectMembers({ projectId, role }) {
                       ]
                   }}
                 >
+                  <UserAvatar key={member.user_id} userId={member.user_id}>
                   {initials}
+                </UserAvatar>
                 </div>
 
                 <div className="member-info">

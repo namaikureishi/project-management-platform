@@ -56,8 +56,6 @@
   gap: 8px 14px;
 }
 
-/* The project name is the loudest thing on the page: biggest size and
-   heaviest weight, with a soft pixel drop shadow. */
 .project-window .details-title h1 {
   margin: 0;
   color: #24375c;
@@ -65,7 +63,6 @@
   font-weight: 600;
   letter-spacing: -0.5px;
   line-height: 1.1;
-  text-shadow: 2px 2px 0 #d5dfff;
   overflow-wrap: anywhere;
 }
 

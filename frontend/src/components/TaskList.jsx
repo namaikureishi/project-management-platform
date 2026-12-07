@@ -139,7 +139,27 @@ function TaskList({
 
   const canAssignNewTask =
     creationRole === 'Owner' ||
-    creationRole === 'Manager'
+    creationRole === 'Manager' ||
+    creationRole === 'Member'
+
+  async function loadCreationMembers(project) {
+    if (project.role === 'Owner' || project.role === 'Manager') {
+      return request(`/api/projects/${project.project_id}/members`)
+    }
+
+    if (project.role === 'Member') {
+      const user = await request('/api/auth/me')
+      const userId = Number(user.user_id ?? user.id)
+
+      if (!Number.isInteger(userId) || userId <= 0) {
+        throw new Error('Unable to identify the current user.')
+      }
+
+      return [{ user_id: userId, name: user.name, role: 'Member' }]
+    }
+
+    return []
+  }
 
   function categoriesForProject(targetProjectId) {
     if (targetProjectId == null) return []
@@ -252,13 +272,7 @@ function TaskList({
     setError('')
 
     try {
-      const projectMembers =
-        targetProject.role === 'Owner' ||
-        targetProject.role === 'Manager'
-          ? await request(
-              `/api/projects/${targetProject.project_id}/members`
-            )
-          : []
+      const projectMembers = await loadCreationMembers(targetProject)
 
       setMembers(projectMembers)
 
@@ -291,13 +305,7 @@ function TaskList({
     setError('')
 
     try {
-      const projectMembers =
-        project.role === 'Owner' ||
-        project.role === 'Manager'
-          ? await request(
-              `/api/projects/${project.project_id}/members`
-            )
-          : []
+      const projectMembers = await loadCreationMembers(project)
 
       setMembers(projectMembers)
       setCreateProjectId(String(project.project_id))

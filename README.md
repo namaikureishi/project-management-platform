@@ -1,50 +1,58 @@
-not up to date 
 # Project Management Platform
 
-A full-stack project management application for managing projects, tasks, team collaboration, and productivity.
+A full-stack app for planning projects, assigning tasks, and working with a team. Users can register, share projects by role, track task progress and time, and discuss work on each task.
 
-## Tech Stack
+## Tech stack
 
-- Frontend: React, Vite, JavaScript
-- Backend: Python, Flask
-- Database: MySQL 8.0
-- Cloud Database: Google Cloud SQL
-- Cloud Hosting: Google App Engine
-- Database Connectivity: Cloud SQL Auth Proxy, Cloud SQL Python Connector
-- Credential Management: Google Cloud Secret Manager
-- Production Server: Gunicorn
-- Linter: ESLint
+- Frontend: React 19, Vite, JavaScript
+- Backend: Python 3.14, Flask, Gunicorn
+- Database: MySQL 8.0 on Google Cloud SQL
+- Local database access: Cloud SQL Auth Proxy
+- Production database access: Cloud SQL Python Connector
+- Secrets: Google Cloud Secret Manager
+- File storage: Google Cloud Storage (profile pictures and task attachments)
+- Hosting: Google App Engine
 
-## Project Structure
+## Features
+
+- Register, log in, log out, and reset a forgotten password by email
+- Edit a profile, including name, phone number, and profile picture
+- Create, edit, and delete projects, with optional start and due dates
+- Invite an existing user when creating a project
+- Share a project and manage members as Owner, Manager, Member, or Viewer
+- Create and update tasks with status, priority, dates, category, and assignee
+- Break tasks into subtasks
+- Comment on tasks and upload or download attachments
+- Log time on a task with a timer
+- View project progress and a time-tracking leaderboard
+- See tasks assigned to you across projects
+
+## Project structure
 
 ```text
 project-management-platform/
 ├── backend/
 │   ├── routes/
-│   │   ├── auth.py
-│   │   └── collaboration.py
-│   ├── frontend_dist/       # Generated production build
+│   │   ├── auth.py            # Registration, sessions, profile, password reset
+│   │   ├── collaboration.py   # Project members and roles
+│   │   └── tasks.py           # Tasks, subtasks, time, comments, attachments
 │   ├── app.yaml
 │   ├── config.py
 │   ├── db.py
-│   ├── main.py
+│   ├── main.py                # Projects API and production frontend serving
 │   ├── requirements.txt
 │   ├── .gcloudignore
 │   └── .env.example
 ├── frontend/
 │   └── src/
-│       ├── components/
-│       │   ├── CreateProject.jsx
-│       │   └── ProjectCard.jsx
-│       │   └── ProjectMembers.jsx
-│       ├── pages/
-│       │   └── Auth.jsx
-│       ├── App.jsx
-│       └── App.css
-├── database/
-├── .gitignore
+│       ├── components/        # Projects, tasks, members, timer, leaderboard
+│       ├── pages/             # Auth, profile, project and task details
+│       └── App.jsx
+├── SECURITY.md
 └── README.md
 ```
+
+`backend/frontend_dist/` is created by the production frontend build and is not part of the source tree.
 
 ## Prerequisites
 
@@ -53,12 +61,12 @@ project-management-platform/
 - Git
 - Google Cloud CLI
 - Cloud SQL Auth Proxy
-- Access to the group's Google Cloud project
+- Access to the Google Cloud project `project-management-app-516323`
 - Individual MySQL user credentials
 
-## Local Development Setup
+## Local setup
 
-### 1. Frontend Setup
+### 1. Frontend
 
 From the repository root:
 
@@ -67,7 +75,7 @@ cd frontend
 npm install
 ```
 
-### 2. Backend Setup
+### 2. Backend
 
 From the repository root:
 
@@ -78,15 +86,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Environment Variables
+### 3. Environment variables
 
-Inside the backend directory:
+Inside `backend`:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the following environment variables:
+Set these values in `.env`:
 
 ```dotenv
 DB_USER=your_database_username
@@ -96,24 +104,30 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 INSTANCE_CONNECTION_NAME=project-management-app-516323:us-east4:proj-manage
 SECRET_KEY=your_generated_secret_key
+ATTACHMENTS_BUCKET=project-management-app-516323-attachments
 ```
 
-Generate a unique Flask secret key:
+Password reset email also needs:
+
+```dotenv
+SMTP_EMAIL=your_gmail_address
+SMTP_PASSWORD=your_gmail_app_password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+APP_URL=http://localhost:5173
+```
+
+Generate a Flask secret key with `python3` (the `python` command is not available on every machine):
 
 ```bash
-python -c "import secrets; print(secrets.token_hex(32))"
+python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Never commit the `.env` file or database credentials.
+Do not commit `.env` or database credentials.
 
-### 4. Google Cloud Setup
+### 4. Google Cloud
 
-Install Google Cloud CLI and Cloud SQL Auth Proxy:
-
-- https://cloud.google.com/sdk/docs/install
-- https://cloud.google.com/sql/docs/mysql/sql-proxy
-
-Authenticate with Google Cloud:
+Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) and the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/mysql/sql-proxy), then authenticate:
 
 ```bash
 gcloud auth login
@@ -122,9 +136,11 @@ gcloud config set project project-management-app-516323
 gcloud auth application-default set-quota-project project-management-app-516323
 ```
 
-## Running the Application Locally
+Application Default Credentials are required for Cloud Storage (profile pictures and attachments) and for Secret Manager when running outside App Engine.
 
-Run the following in three separate terminals.
+## Running locally
+
+Use three terminals. Leave each process running.
 
 ### Terminal 1: Cloud SQL Auth Proxy
 
@@ -132,15 +148,17 @@ Run the following in three separate terminals.
 cloud-sql-proxy --port 3306 project-management-app-516323:us-east4:proj-manage
 ```
 
-If the proxy was manually installed in `~/bin`, use `~/bin/cloud-sql-proxy` instead.
+If the proxy was installed in `~/bin`, run `~/bin/cloud-sql-proxy` instead.
 
 ### Terminal 2: Backend
 
 ```bash
 cd backend
 source .venv/bin/activate
-python -m flask --app main run --debug
+python3 -m flask --app main run --debug
 ```
+
+`python main.py` exits immediately. The app has no `__main__` block, so start it with Flask as shown above.
 
 ### Terminal 3: Frontend
 
@@ -149,55 +167,91 @@ cd frontend
 npm run dev
 ```
 
-All three processes must remain running during normal local development.
+The Vite dev server proxies `/api` to `http://127.0.0.1:5000`.
 
 ## Local URLs
 
 - Frontend: http://localhost:5173
 - Backend: http://localhost:5000
-- Health Check: http://localhost:5000/api/health
-- Projects API: http://localhost:5000/api/projects
+- Health check: http://localhost:5000/api/health
 
-## Database Configuration
+## Database
 
-- Database engine: MySQL 8.0
-- Google Cloud project: project-management-app-516323
-- Cloud SQL instance: proj-manage
-- Region: us-east4
-- Database: managementapp
+- Engine: MySQL 8.0
+- Google Cloud project: `project-management-app-516323`
+- Cloud SQL instance: `proj-manage`
+- Region: `us-east4`
+- Database name: `managementapp`
 
-The existing cloud database contains the 14 tables established in Milestone 2.
+Local development connects through the Auth Proxy. App Engine connects with the Cloud SQL Python Connector and the `managementapp_service` MySQL account. See [SECURITY.md](SECURITY.md) for account privileges and application checks.
 
-## Authentication
+## Permissions
 
-The application supports:
+Membership is stored in `Belongs_to`. The backend enforces these roles even if a request skips the frontend.
 
-- User registration
-- Password hashing
-- User login and logout
-- Session-based authentication
-- User-specific project access
-- Owner-only project editing and deletion
+| Permission | Owner | Manager | Member | Viewer |
+| --- | --- | --- | --- | --- |
+| View project, members, tasks, and progress | Yes | Yes | Yes | Yes |
+| Edit or delete the project | Yes | No | No | No |
+| Add or remove members, change roles | Yes | No | No | No |
+| Create tasks and manage any task | Yes | Yes | No | No |
+| Edit a task assigned to you | Yes | Yes | Yes | No |
+| Comment, upload files, and log time | Yes | Yes | Yes | No |
 
-## API Endpoints
+Viewers can read project data. They cannot be assigned tasks.
+
+## API
+
+All routes except health, registration, login, and password reset require a session cookie.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | /api/health | Backend health check |
-| POST | /api/auth/register | Register a user |
-| POST | /api/auth/login | Log in |
-| POST | /api/auth/logout | Log out |
-| GET | /api/auth/me | Retrieve authenticated user |
-| GET | /api/projects | Retrieve user's projects |
-| POST | /api/projects | Create a project |
-| PATCH | /api/projects/:id | Update a project (owner only) |
-| DELETE | /api/projects/:id | Delete a project (owner only) |
-| GET | /api/projects/:id/members | Retrieve project members |
-| POST | /api/projects/:id/members | Add a member (owner only) |
-| PATCH | /api/projects/:id/members/:user_id | Update member role (owner only) |
-| DELETE | /api/projects/:id/members/:user_id | Remove a member (owner only) |
+| GET | `/api/health` | Health check |
+| POST | `/api/auth/register` | Register |
+| POST | `/api/auth/login` | Log in |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/auth/me` | Current user |
+| POST | `/api/auth/forgot-password` | Email a reset link |
+| POST | `/api/auth/reset-password` | Set a new password |
+| GET | `/api/auth/profile` | Profile details |
+| PUT | `/api/auth/profile` | Update profile |
+| POST | `/api/auth/profile/picture` | Upload a profile picture |
+| GET | `/api/auth/profile/picture` | Current user's picture |
+| GET | `/api/auth/profile/picture/:user_id` | Another user's picture |
+| DELETE | `/api/auth/profile/picture` | Remove profile picture |
+| GET | `/api/projects` | Projects for the current user |
+| POST | `/api/projects` | Create a project |
+| PATCH | `/api/projects/:id` | Update a project (owner) |
+| DELETE | `/api/projects/:id` | Delete a project (owner) |
+| GET | `/api/projects/:id/progress` | Task completion progress |
+| GET | `/api/projects/:id/members` | List members |
+| POST | `/api/projects/:id/members` | Add a member (owner) |
+| PATCH | `/api/projects/:id/members/:user_id` | Change a role (owner) |
+| DELETE | `/api/projects/:id/members/:user_id` | Remove a member (owner) |
+| GET | `/api/projects/:id/tasks` | List project tasks |
+| GET | `/api/projects/:id/task-options` | Assignees and parent-task choices |
+| POST | `/api/projects/:id/tasks` | Create a task |
+| GET | `/api/tasks/mine` | Tasks assigned to the current user |
+| GET | `/api/tasks/:id` | Task details |
+| PATCH | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+| POST | `/api/tasks/:id/subtasks` | Add a subtask |
+| PATCH | `/api/tasks/:id/subtasks/:subtask_id` | Update a subtask |
+| DELETE | `/api/tasks/:id/subtasks/:subtask_id` | Delete a subtask |
+| GET | `/api/projects/:id/leaderboard` | Time logged by member |
+| GET | `/api/tasks/:id/time-entries` | Time entries for a task |
+| POST | `/api/tasks/:id/time-entries` | Start a timer |
+| POST | `/api/tasks/:id/time-entries/:entry_id/stop` | Stop a timer |
+| GET | `/api/tasks/:id/discussion` | Comments and attachments |
+| POST | `/api/tasks/:id/comments` | Add a comment |
+| DELETE | `/api/tasks/:id/comments/:comment_id` | Delete a comment |
+| POST | `/api/tasks/:id/attachments` | Upload an attachment |
+| GET | `/api/tasks/:id/attachments/:attachment_id/download` | Download an attachment |
+| DELETE | `/api/tasks/:id/attachments/:attachment_id` | Delete an attachment |
 
-## Production Build
+Task statuses are `To Do`, `In Progress`, `In Review`, and `Done`. Priorities are `Low`, `Medium`, and `High`. Project dates use `YYYY-MM-DD`, and the due date cannot be earlier than the start date.
+
+## Production build
 
 From the repository root:
 
@@ -206,87 +260,16 @@ cd frontend
 npm run build -- --outDir ../backend/frontend_dist --emptyOutDir
 ```
 
-Flask serves the compiled React application from `backend/frontend_dist/`.
+Flask serves that build from `backend/frontend_dist/`. With the proxy and Flask running, open http://localhost:5000. The Vite dev server is only needed while developing the frontend.
 
-To test the production frontend locally, start Flask and the Cloud SQL Auth Proxy, then visit http://localhost:5000.
+## Deployment
 
-A separate Vite development server is not required when testing the production build.
+The app runs on App Engine Standard (`backend/app.yaml`) with Gunicorn. Production reads `managementapp-db-password` and `managementapp-flask-secret` from Secret Manager through `backend/config.py`. Local runs keep using `.env`.
 
-## Project Collaboration
-
-The application supports:
-
-- Adding registered users to projects by email
-- Viewing project members
-- Accessing shared projects
-- Updating member roles
-- Removing project members
-- Role-based authorization
-
-### Project Permissions
-
-| Permission | Owner | Manager | Member | Viewer |
-| --- | --- | --- | --- | --- |
-| View project | Yes | Yes | Yes | Yes |
-| View project members | Yes | Yes | Yes | Yes |
-| Edit project details | Yes | No | No | No |
-| Delete project | Yes | No | No | No |
-| Add members | Yes | No | No | No |
-| Remove members | Yes | No | No | No |
-| Change member roles | Yes | No | No | No |
-
-Project membership is maintained through the Belongs_to table.
-Backend authorization checks restrict membership management to
-project owners and prevent unauthorized role changes.
-
-Task-level permissions are being developed separately.
-
-## Google Cloud Deployment
-
-The application is configured for Google App Engine Standard Environment using Python and Gunicorn.
-
-### Production Database Access
-
-The deployed application uses:
-
-- Cloud SQL Python Connector
-- A dedicated MySQL application account
-- A dedicated Google Cloud runtime service account
-- Restricted database permissions
-- Google Cloud Secret Manager
-
-Production credentials are retrieved dynamically rather than stored in source code.
-
-### Secret Manager
-
-The following secrets are configured:
-
-- `managementapp-db-password`
-- `managementapp-flask-secret`
-
-The deployed application retrieves these secrets through `backend/config.py`.
-
-Local development continues to use `.env`.
-
-### Deployment
-
-Build the frontend before deployment:
-
-```bash
-cd frontend
-npm run build -- --outDir ../backend/frontend_dist --emptyOutDir
-cd ../backend
-```
-
-Verify the files included in the deployment:
+Build the frontend, then from `backend`:
 
 ```bash
 gcloud meta list-files-for-upload
-```
-
-Deploy a separate test version:
-
-```bash
 gcloud app deploy app.yaml \
   --project=project-management-app-516323 \
   --version=YOUR_VERSION_ID \
@@ -294,49 +277,6 @@ gcloud app deploy app.yaml \
   --no-stop-previous-version
 ```
 
-The `--no-promote` flag prevents the new version from automatically receiving existing application traffic.
+`--no-promote` keeps existing traffic on the current version. `.gcloudignore` excludes `.env`, the virtual environment, and other local files.
 
-Test versions may still be publicly reachable. Review access controls and credentials before deployment.
-
-The `.gcloudignore` file controls which files are uploaded, excluding local environment files, virtual environments, and unnecessary files.
-
-### Application URL
-
-https://project-management-app-516323.uk.r.appspot.com/
-
-The initial application has been deployed to Google App Engine.
-New collaboration features have been implemented and tested
-locally and are pending deployment.
-
-## Current Progress
-
-- [x] Initialize React frontend
-- [x] Initialize Flask backend
-- [x] Configure frontend and backend communication
-- [x] Connect backend to Google Cloud SQL
-- [x] Implement user registration and login
-- [x] Implement session management and logout
-- [x] Implement user-specific project retrieval
-- [x] Implement project creation
-- [x] Implement project editing and deletion
-- [x] Configure React production build
-- [x] Configure Flask to serve the production frontend
-- [x] Configure Cloud SQL Python Connector
-- [x] Configure Google Cloud Secret Manager
-- [x] Configure production service account and IAM permissions
-- [x] Verify production database connectivity locally
-- [X] Complete and verify App Engine deployment
-- [X] Implement task and subtask management
-- [x] Implement collaboration features
-- [x] Implement shared project access
-- [x] Implement adding and removing project members
-- [x] Implement project role management
-- [x] Implement React collaboration interface
-- [x] Test collaboration backend authorization
-- [X] Implement leaderboard and time tracking
-- [X] Improve user interface and styling
-- [ ] Define and document database-level security (developer vs. end-user access)
-- [ ] Write and run GRANT/REVOKE statements to restrict privileges (e.g., limited app account vs. individual developer accounts)
-- [ ] Verify the app's production MySQL account has only the permissions it needs
-- [ ] Document application-level security with code snippets (password hashing, session auth, owner-only edit/delete checks, parameterized queries, Secret Manager)
-- [ ] Write up advanced SQL commands and explain which app features use them
+Live app: https://project-management-app-516323.uk.r.appspot.com/

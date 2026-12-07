@@ -26,15 +26,6 @@ function ProjectMembers({ projectId, role }) {
     return matchesSearch && matchesRole
   })
 
-  const avatarColors = [
-    '#211b38',
-    '#8064f5',
-    '#28b67a',
-    '#3b82f6',
-    '#374151',
-    '#e98a45'
-  ]
-
   useEffect(() => {
     fetch(endpoint)
       .then(response => {
@@ -145,9 +136,26 @@ function ProjectMembers({ projectId, role }) {
   return (
     <section className="members-section">
 
+      <div className="project-window members-window">
+
+        <div className="project-window-bar" aria-hidden="true">
+          <span>♡ members.exe</span>
+
+          <span className="project-window-controls">
+            <span>−</span>
+            <span>□</span>
+            <span>×</span>
+          </span>
+        </div>
+
+        <div className="project-window-body">
+
       <div className="members-heading">
+        <p className="details-caption">✧ Project Members</p>
         <h2>View Members</h2>
-        <p>Manage access and roles for everyone in this project.</p>
+        <p className="members-subtitle">
+          Manage access and roles for everyone in this project.
+        </p>
       </div>
 
       <div className="members-toolbar">
@@ -183,8 +191,8 @@ function ProjectMembers({ projectId, role }) {
       <div className="members-list">
 
         <div className="members-list-header">
-          <span>PROJECT MEMBERS · {members.length}</span>
-          <span>ROLE</span>
+          <span>Project members · {members.length}</span>
+          <span>Role</span>
           <span></span>
         </div>
 
@@ -211,17 +219,12 @@ function ProjectMembers({ projectId, role }) {
               <div className="member-identity">
 
                 <div
-                  className="member-avatar"
-                  style={{
-                    backgroundColor:
-                      avatarColors[
-                        member.user_id % avatarColors.length
-                      ]
-                  }}
+                  className={`member-avatar tone-${member.user_id % 3}`}
+                  aria-hidden="true"
                 >
                   <UserAvatar key={member.user_id} userId={member.user_id}>
-                  {initials}
-                </UserAvatar>
+                    {initials}
+                  </UserAvatar>
                 </div>
 
                 <div className="member-info">
@@ -337,6 +340,9 @@ function ProjectMembers({ projectId, role }) {
           </div>
         </form>
       )}
+
+        </div>
+      </div>
 
     </section>
   )

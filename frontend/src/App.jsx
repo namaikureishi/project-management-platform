@@ -8,9 +8,9 @@ import ProjectDashboardCard from './components/ProjectDashboardCard'
 import TaskList from './components/TaskList'
 import Leaderboard from './components/Leaderboard'
 import Mascot from './components/Mascot'
+import UserAvatar from './components/UserAvatar.jsx'
 import './App.css'
 import './theme.css'
-import UserAvatar from './components/UserAvatar.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -32,7 +32,6 @@ function App() {
     project => project.project_id === leaderboardProjectId
   ) ?? projects[0]
   const resetToken = new URLSearchParams(window.location.search).get('token')
-  
 
   // Check for an existing login session
   useEffect(() => {
@@ -166,6 +165,7 @@ function App() {
       </>
     )
   }
+
   if (showProfile) {
     return (
       <Profile
@@ -345,10 +345,10 @@ function App() {
             </span>
 
             <div className="user-avatar">
-            <UserAvatar key={user.user_id} userId={user.user_id}>
-               {initials}
+              <UserAvatar key={user.user_id} userId={user.user_id}>
+                {initials}
               </UserAvatar>
-              </div>
+            </div>
 
             <button
               type="button"
@@ -433,48 +433,65 @@ function App() {
 
           <main className="dashboard-content">
 
-            <div className="dashboard-heading">
+            <div className="project-window dashboard-window">
 
-              <div>
-                <h1>Current Projects</h1>
+              <div className="project-window-bar" aria-hidden="true">
+                <span>♡ projects.exe</span>
 
-                <p>
-                  Track active projects, team assignments,
-                  and delivery timelines.
-                </p>
+                <span className="project-window-controls">
+                  <span>−</span>
+                  <span>□</span>
+                  <span>×</span>
+                </span>
               </div>
 
-              <button
-                className="primary-button"
-                onClick={() =>
-                  createDialog.current.showModal()
-                }
-              >
-                Create New
-              </button>
+              <div className="project-window-body">
 
-            </div>
+                <div className="dashboard-heading">
 
-            {projects.length === 0 && (
-              <div className="empty-state">
-                <h3>No projects yet</h3>
+                  <div>
+                    <h1>Current Projects</h1>
 
-                <p>
-                  Create a project to get started.
-                </p>
+                    <p>
+                      Track active projects, team assignments,
+                      and delivery timelines.
+                    </p>
+                  </div>
+
+                  <button
+                    className="primary-button"
+                    onClick={() =>
+                      createDialog.current.showModal()
+                    }
+                  >
+                    Create New
+                  </button>
+
+                </div>
+
+                {projects.length === 0 && (
+                  <div className="empty-state">
+                    <h3>No projects yet</h3>
+
+                    <p>
+                      Create a project to get started.
+                    </p>
+                  </div>
+                )}
+
+                <div className="projects-grid">
+
+                  {projects.map(project => (
+                    <ProjectDashboardCard
+                      key={project.project_id}
+                      project={project}
+                      onView={handleViewProject}
+                    />
+                  ))}
+
+                </div>
+
               </div>
-            )}
-
-            <div className="projects-grid">
-
-              {projects.map(project => (
-                <ProjectDashboardCard
-                  key={project.project_id}
-                  project={project}
-                  onView={handleViewProject}
-                />
-              ))}
-
             </div>
 
             <dialog

@@ -1,14 +1,97 @@
-/* Time tracking card (task details side panel) */
+/* Time tracker window (opened from the Time tracking button in the
+   task details header) */
+
+.timer-window {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #92a8e2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #24375c;
+  box-shadow:
+    0 0 0 3px #ffffff80,
+    6px 6px 0 #a6b7e53d,
+    0 12px 30px #7188c224;
+}
+
+.timer-window[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.timer-window::backdrop {
+  background: rgba(36, 55, 92, 0.4);
+}
+
+.timer-window-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 2px solid #92a8e2;
+  background: linear-gradient(90deg, #4668ed, #8fa9ee);
+  color: #ffffff;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.timer-window-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #718ac9;
+  background: #e6edff;
+  box-shadow: inset 1px 1px 0 #ffffff;
+  color: #46639f;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.timer-window-close:hover {
+  background: #ffe3eb;
+  border-color: #c98aa1;
+  color: #b34d6c;
+}
+
+.timer-window-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.timer-window-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.timer-window-caption {
+  margin-bottom: 4px;
+  color: #5575dc;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.timer-window-title {
+  margin-bottom: 16px;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
 
 .task-timer {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 18px;
-  border: 2px solid #c3d0f1;
-  border-radius: 9px;
-  background: #ffffff;
-  box-shadow: 4px 4px 0 #a6b7e53d;
 }
 
 .task-timer-readout {

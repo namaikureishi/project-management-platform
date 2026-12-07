@@ -40,56 +40,89 @@ export default function ProjectDetails({
 
       ) : (
 
-        <>
-          {!taskOpen && (
-          <div className="details-heading">
+        // One window for the whole page. It is always rendered (so the task
+        // list never remounts); while a task page is open its chrome is
+        // switched off in CSS and the task's own window shows instead.
+        <div
+          className={`project-window ${
+            taskOpen ? 'is-task-open' : ''
+          }`}
+        >
 
-            <div>
-              <h1>Project tasks</h1>
-              <p>{project.project_name}</p>
+          <div className="project-window-bar" aria-hidden="true">
+            <span>♡ project_tasks.exe</span>
+
+            <span className="project-window-controls">
+              <span>−</span>
+              <span>□</span>
+              <span>×</span>
+            </span>
+          </div>
+
+          <div className="project-window-body">
+
+            {!taskOpen && (
+            <div className="details-heading">
+
+              <div className="details-title">
+                <p className="details-caption">
+                  ✧ Project Tasks
+                </p>
+
+                <div className="details-title-row">
+                  <h1>{project.project_name}</h1>
+
+                  <span
+                    className={`role-badge role-${project.role.toLowerCase()}`}
+                  >
+                    {project.role}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="teal-button"
+                onClick={() => setShowMembers(true)}
+              >
+                View Members
+              </button>
+
             </div>
+            )}
 
-            <button
-              type="button"
-              className="teal-button"
-              onClick={() => setShowMembers(true)}
-            >
-              View Members
-            </button>
+            {!taskOpen && (
+            <details className="project-overview" open>
+
+              <summary>Project Overview</summary>
+
+              <ProjectCard
+                project={project}
+                onUpdated={onUpdated}
+                onDeleted={onDeleted}
+                progressVersion={progressVersion}
+                summaryOnly
+              />
+
+            </details>
+            )}
+
+            <section className="project-task-board">
+
+              <TaskList
+                key={project.project_id}
+                projectId={project.project_id}
+                role={project.role}
+                onTaskViewChange={setTaskOpen}
+                onTasksChanged={() =>
+                  setProgressVersion(previous => previous + 1)
+                }
+              />
+
+            </section>
 
           </div>
-          )}
-
-          {!taskOpen && (
-          <details className="project-overview" open>
-
-            <summary>Project Overview</summary>
-
-            <ProjectCard
-              project={project}
-              onUpdated={onUpdated}
-              onDeleted={onDeleted}
-              progressVersion={progressVersion}
-              summaryOnly
-            />
-
-          </details>
-          )}
-
-          <section className="project-task-board">
-
-            <TaskList
-              key={project.project_id}
-              projectId={project.project_id}
-              role={project.role}
-              onTaskViewChange={setTaskOpen}
-              onTasksChanged={() =>
-                setProgressVersion(previous => previous + 1)
-              }
-            />
-
-          </section>
-        </>
+        </div>
 
       )}
 

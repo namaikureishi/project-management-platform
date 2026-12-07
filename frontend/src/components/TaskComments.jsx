@@ -1,15 +1,6 @@
 import './TaskDiscussion.css'
 import UserAvatar from './UserAvatar.jsx'
 
-const avatarColors = [
-  '#211b38',
-  '#8064f5',
-  '#28b67a',
-  '#3b82f6',
-  '#374151',
-  '#e98a45'
-]
-
 function initials(name) {
   return (name || '?')
     .trim()
@@ -110,17 +101,11 @@ export default function TaskComments({ discussion }) {
         <ul className="comment-list">
           {comments.map(comment => (
             <li className="comment" key={comment.comment_id}>
-              <div
-                className="comment-avatar"
-                aria-hidden="true"
-                style={{
-                  backgroundColor:
-                    avatarColors[comment.user_id % avatarColors.length]
-                }}
-              >
-              <UserAvatar key={comment.user_id} userId={comment.user_id}>
-                {initials(comment.author)}
-              </UserAvatar>              </div>
+              <div className="comment-avatar" aria-hidden="true">
+                <UserAvatar key={comment.user_id} userId={comment.user_id}>
+                  {initials(comment.author)}
+                </UserAvatar>
+              </div>
 
               <div className="comment-body">
                 <div className="comment-meta">

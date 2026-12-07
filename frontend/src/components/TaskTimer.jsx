@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TimerScene from './TimerScene'
 import './TaskTimer.css'
 
 async function request(url, options) {
@@ -63,7 +64,7 @@ function formatShort(seconds) {
   return `${seconds % 60}s`
 }
 
-export default function TaskTimer({ taskId }) {
+export default function TaskTimer({ taskId, onRunningChange }) {
   const url = `/api/tasks/${taskId}/time-entries`
   const [revision, setRevision] = useState(0)
   const [result, setResult] = useState(null)
@@ -89,6 +90,13 @@ export default function TaskTimer({ taskId }) {
       })
     return () => controller.abort()
   }, [url, revision])
+
+  const isRunning = Boolean(active)
+
+  // Let the page know, so its Time tracking button can show a running dot
+  useEffect(() => {
+    onRunningChange?.(isRunning)
+  }, [isRunning, onRunningChange])
 
   useEffect(() => {
     if (!active) return
@@ -117,6 +125,8 @@ export default function TaskTimer({ taskId }) {
 
   return (
     <div className="task-timer">
+
+      <TimerScene running={isRunning} />
 
       {!current && (
         <p className="task-timer-status" role="status">

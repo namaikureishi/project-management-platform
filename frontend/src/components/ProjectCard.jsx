@@ -245,15 +245,17 @@ export default function ProjectCard({
 
             <div className="overview-title">
 
-              <div className="overview-title-row">
-                <h3>{project.project_name}</h3>
+              {!summaryOnly && (
+                <div className="overview-title-row">
+                  <h3>{project.project_name}</h3>
 
-                <span
-                  className={`role-badge role-${project.role.toLowerCase()}`}
-                >
-                  {project.role}
-                </span>
-              </div>
+                  <span
+                    className={`role-badge role-${project.role.toLowerCase()}`}
+                  >
+                    {project.role}
+                  </span>
+                </div>
+              )}
 
               <p className="project-description">
                 {project.description || 'No description'}
@@ -289,7 +291,7 @@ export default function ProjectCard({
 
               <button
                 type="button"
-                className={`overview-action ${
+                className={`overview-action is-leaderboard ${
                   showLeaderboard ? 'is-active' : ''
                 }`}
                 aria-expanded={showLeaderboard}
@@ -304,7 +306,7 @@ export default function ProjectCard({
                 <>
                   <button
                     type="button"
-                    className="overview-action"
+                    className="overview-action is-edit"
                     onClick={handleOpenEdit}
                   >
                     Edit

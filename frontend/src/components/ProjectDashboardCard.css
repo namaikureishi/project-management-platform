@@ -42,13 +42,16 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 25px;
-  height: 25px;
-  margin-left: -3px;
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  overflow: hidden;
   border: 2px solid #ffffff;
-  border-radius: 50%;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px #c3d0f1;
   color: #3a4d75;
-  font-size: 9px;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -77,17 +80,69 @@
 
 .projects-grid .dashboard-project-card .dashboard-project-link {
   margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #3555cc;
-  font-size: 12px;
-  font-weight: 500;
+  padding: 7px 14px;
+  border: 1px solid #bdcbed;
+  border-radius: 6px;
+  background: #f9faff;
+  color: #5575dc;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .projects-grid .dashboard-project-card .dashboard-project-link:hover {
-  background: transparent;
-  text-decoration: underline;
+  border-color: #92a8e2;
+  background: #e6edff;
+}
+
+/* Inside the projects window the cards stay calm: no second drop shadow */
+
+.dashboard-window .projects-grid .project-card {
+  border-color: #dde5f6;
+  background: #ffffff;
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+
+.dashboard-window .projects-grid .project-card:hover {
+  border-color: #92a8e2;
+}
+
+.dashboard-window .dashboard-heading {
+  margin-bottom: clamp(20px, 4vw, 28px);
+}
+
+.dashboard-window .dashboard-heading h1 {
+  margin: 0 0 4px;
+}
+
+/* Soft gradient fills for the progress bars on the project cards only.
+   (The project page overview draws stripes with background-image, so the
+   shared ProjectProgress.css keeps plain colours.) */
+
+.dashboard-window .dashboard-card-progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #7fcdb5, #4fae95);
+}
+
+.dashboard-window .dashboard-card-progress progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #7fcdb5, #4fae95);
+}
+
+.dashboard-window .dashboard-card-progress.progress-warning progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #f6dc8b, #eac54f);
+}
+
+.dashboard-window .dashboard-card-progress.progress-warning progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #f6dc8b, #eac54f);
+}
+
+.dashboard-window .dashboard-card-progress.progress-danger progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #f7a1a1, #ef4444);
+}
+
+.dashboard-window .dashboard-card-progress.progress-danger progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #f7a1a1, #ef4444);
 }
 
 /* Responsive layout */

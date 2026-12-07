@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import SubtaskList from '../components/SubtaskList'
 import TaskTimer from '../components/TaskTimer'
 import TaskComments from '../components/TaskComments'
@@ -33,6 +34,21 @@ export default function TaskDetails({
   onSubtasksChange
 }) {
   const discussion = useTaskDiscussion(task.task_id)
+  const timeWindow = useRef(null)
+  const [timerRunning, setTimerRunning] = useState(false)
+
+  function openTimeWindow() {
+    timeWindow.current?.showModal()
+  }
+
+  function closeTimeWindow() {
+    timeWindow.current?.close()
+  }
+
+  // Clicking the dimmed area outside the window closes it
+  function handleWindowClick(event) {
+    if (event.target === event.currentTarget) closeTimeWindow()
+  }
   const completed = task.subtask_done ?? 0
   const total = task.subtask_total ?? 0
 
@@ -87,11 +103,18 @@ export default function TaskDetails({
         </div>
 
         <div className="task-details-actions">
-          <TaskTimer
-            key={task.task_id}
-            taskId={task.task_id}
-            taskTitle={task.title}
-          />
+          <button
+            type="button"
+            className={`task-details-time ${
+              timerRunning ? 'is-running' : ''
+            }`}
+            aria-haspopup="dialog"
+            onClick={openTimeWindow}
+          >
+            <span className="task-details-time-dot" aria-hidden="true" />
+
+            {timerRunning ? 'Timer running' : 'Time tracking'}
+          </button>
 
           <button
             type="button"
@@ -236,6 +259,36 @@ export default function TaskDetails({
 
       </div>
       </div>
+
+      <dialog
+        ref={timeWindow}
+        className="time-window"
+        aria-labelledby="time-window-title"
+        onClick={handleWindowClick}
+      >
+        <div className="time-window-bar">
+          <span id="time-window-title">♡ time_tracker.exe</span>
+
+          <button
+            type="button"
+            className="time-window-close"
+            aria-label="Close time tracking"
+            onClick={closeTimeWindow}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="time-window-body">
+          <p className="time-window-task">{task.title}</p>
+
+          <TaskTimer
+            key={task.task_id}
+            taskId={task.task_id}
+            onRunningChange={setTimerRunning}
+          />
+        </div>
+      </dialog>
     </section>
   )
 }

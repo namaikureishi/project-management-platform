@@ -1,22 +1,41 @@
-import { JumpingBunny, SleepingBunny } from './BunnySprites'
 import './TimerScene.css'
 
-// A little decorative scene for the time tracker window.
-// Timer stopped: the bunny sleeps (with floating Zs) and the grass is still.
-// Timer running: the bunny hops along while the pixel grass scrolls past,
-// like the Chrome dino game.
+// Pixel scene for the time tracking window.
+// No timer running: the bunny sleeps under the stars with floating Zs.
+// Timer running: the bunny hops along while the pixel grass scrolls by.
 export default function TimerScene({ running = false }) {
   return (
     <div
       className={`timer-scene ${running ? 'is-running' : 'is-sleeping'}`}
       aria-hidden="true"
     >
-      <div className="timer-scene-clouds" />
+      {running ? (
+        <>
+          <div className="timer-scene-clouds" />
 
-      <div className="timer-scene-bunny-wrap">
-        <div className="timer-scene-shadow" />
-        {running ? <JumpingBunny /> : <SleepingBunny />}
-      </div>
+          <div className="timer-scene-runner-wrap">
+            <div className="timer-scene-shadow" />
+            <div className="timer-sprite-run" />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="timer-scene-moon" />
+
+          <span className="timer-scene-star star-1" />
+          <span className="timer-scene-star star-2" />
+          <span className="timer-scene-star star-3" />
+          <span className="timer-scene-star star-4" />
+
+          <div className="timer-scene-sleeper-wrap">
+            <div className="timer-sprite-sleep" />
+
+            <span className="timer-zzz zzz-1" />
+            <span className="timer-zzz zzz-2" />
+            <span className="timer-zzz zzz-3" />
+          </div>
+        </>
+      )}
 
       <div className="timer-scene-ground" />
     </div>

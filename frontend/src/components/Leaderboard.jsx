@@ -111,7 +111,7 @@ export default function Leaderboard({ projectId }) {
                     )}
                     <span className="project-leaderboard__avatar project-leaderboard__avatar--large" aria-hidden="true">
                       <UserAvatar key={row.user_id} userId={row.user_id}>
-                                {initials(row.name)}
+                        {initials(row.name)}
                       </UserAvatar>
                     </span>
                   </span>
@@ -146,15 +146,15 @@ export default function Leaderboard({ projectId }) {
                       <tr key={row.user_id}>
                         <td className="project-leaderboard__place-number">{row.rank}</td>
                         <th scope="row">
-                        <span className="project-leaderboard__member">
-                          <span className="project-leaderboard__avatar" aria-hidden="true">
-                            <UserAvatar key={row.user_id} userId={row.user_id}>
-                              {initials(row.name)}
-                            </UserAvatar>
+                          <span className="project-leaderboard__member">
+                            <span className="project-leaderboard__avatar" aria-hidden="true">
+                              <UserAvatar key={row.user_id} userId={row.user_id}>
+                                {initials(row.name)}
+                              </UserAvatar>
+                            </span>
+                            {row.name}
                           </span>
-                          {row.name}
-                        </span>
-                      </th>
+                        </th>
                         <td>{timingLabel(row.avg_early_days)}</td>
                         <td>{row.completed_tasks}</td>
                         <td>

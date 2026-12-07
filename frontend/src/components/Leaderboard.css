@@ -1,3 +1,230 @@
+.project-leaderboard {
+  --board-muted: #5b6676;
+  --board-green: #047857;
+  --board-border: #e0e5eb;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: 24px auto 0;
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: 14px;
+  background: #f0f2f5;
+  color: #111827;
+  color-scheme: light;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.project-leaderboard :is(h4, h5, p, ol) {
+  margin: 0;
+}
+
+.project-leaderboard__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.project-leaderboard .project-leaderboard__header h4 {
+  color: inherit;
+  font-size: clamp(18px, 4vw, 24px);
+  line-height: 1.25;
+}
+
+.project-leaderboard .project-leaderboard__header p {
+  margin-top: 5px;
+  color: var(--board-muted);
+}
+
+.project-leaderboard .project-leaderboard__refresh {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #cad2dc;
+  border-radius: 7px;
+  background: #fff;
+  color: #243244;
+  font: inherit;
+  cursor: pointer;
+}
+
+.project-leaderboard .project-leaderboard__refresh:hover:enabled {
+  background: #e8f5ef;
+}
+
+.project-leaderboard__refresh:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.project-leaderboard :focus-visible {
+  outline: 2px solid var(--board-green);
+  outline-offset: 3px;
+}
+
+.project-leaderboard .project-leaderboard__podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.project-leaderboard__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 16px 10px;
+  border: 1px solid var(--board-border);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.project-leaderboard__medal,
+.project-leaderboard__avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.project-leaderboard__medal {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 9px;
+  background: #e9edf2;
+  color: #344155;
+  font-size: 18px;
+}
+
+.project-leaderboard__medal[data-rank="1"] { background: #fcd56c; color: #624200; }
+.project-leaderboard__medal[data-rank="2"] { background: #cbd5e1; color: #334155; }
+.project-leaderboard__medal[data-rank="3"] { background: #f1c6a4; color: #733815; }
+
+.project-leaderboard__muted,
+.project-leaderboard__timing small {
+  color: var(--board-muted);
+  font-size: 12px;
+}
+
+.project-leaderboard__timing {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.project-leaderboard__timing small {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.project-leaderboard__table-wrap {
+  overflow-x: auto;
+}
+
+.project-leaderboard__table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  font-size: 13px;
+}
+
+.project-leaderboard__table :is(th, td) {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.project-leaderboard__table thead {
+  color: var(--board-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.project-leaderboard__table tbody tr > * {
+  border-block: 1px solid var(--board-border);
+  background: #fff;
+}
+
+.project-leaderboard__table tbody tr > :first-child {
+  border-left: 1px solid var(--board-border);
+  border-radius: 9px 0 0 9px;
+}
+
+.project-leaderboard__table tbody tr > :last-child {
+  border-right: 1px solid var(--board-border);
+  border-radius: 0 9px 9px 0;
+}
+
+.project-leaderboard__member,
+.project-leaderboard__score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-leaderboard__avatar {
+  width: 28px;
+  height: 28px;
+  background: #edf2f5;
+  color: #465569;
+  font-size: 10px;
+}
+
+.project-leaderboard__score {
+  color: var(--board-green);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-leaderboard__track,
+.project-leaderboard__track > span {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.project-leaderboard__track {
+  width: 48px;
+  background: #e0f1ea;
+}
+
+.project-leaderboard__track > span {
+  background: #059669;
+}
+
+.project-leaderboard .project-leaderboard__note {
+  margin-top: 12px;
+  color: var(--board-muted);
+  font-size: 12px;
+}
+
+.project-leaderboard__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .project-leaderboard .project-leaderboard__podium {
+    grid-template-columns: 1fr;
+  }
+}
+
 /*
   Leaderboard: a little retro window, same family as the login page.
   Blue gradient title bar, Fredoka names, Pixelify Sans numbers,

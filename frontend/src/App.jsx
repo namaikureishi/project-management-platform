@@ -8,9 +8,9 @@ import ProjectDashboardCard from './components/ProjectDashboardCard'
 import TaskList from './components/TaskList'
 import Leaderboard from './components/Leaderboard'
 import Mascot from './components/Mascot'
+import UserAvatar from './components/UserAvatar.jsx'
 import './App.css'
 import './theme.css'
-import UserAvatar from './components/UserAvatar.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -32,7 +32,6 @@ function App() {
     project => project.project_id === leaderboardProjectId
   ) ?? projects[0]
   const resetToken = new URLSearchParams(window.location.search).get('token')
-  
 
   // Check for an existing login session
   useEffect(() => {
@@ -166,6 +165,7 @@ function App() {
       </>
     )
   }
+
   if (showProfile) {
     return (
       <Profile
@@ -345,10 +345,10 @@ function App() {
             </span>
 
             <div className="user-avatar">
-            <UserAvatar key={user.user_id} userId={user.user_id}>
-               {initials}
+              <UserAvatar key={user.user_id} userId={user.user_id}>
+                {initials}
               </UserAvatar>
-              </div>
+            </div>
 
             <button
               type="button"

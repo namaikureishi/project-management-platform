@@ -294,8 +294,7 @@ select.secondary-button {
 .project-details-page > .project-card,
 .task-details-card,
 .kanban-task-card,
-.project-overview,
-.members-section {
+.project-overview {
   border: 2px solid #c3d0f1;
   border-radius: 9px;
   background: #ffffffed;

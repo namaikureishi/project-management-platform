@@ -1,4 +1,4 @@
-/* Project members */
+/* Project members: a little window, same family as the project page */
 
 .members-section {
   width: 100%;
@@ -6,35 +6,52 @@
   margin: 24px auto;
 }
 
+/* The menu on a member row can reach past the window edge, so don't clip */
+.members-window {
+  overflow: visible;
+}
+
+.members-window > .project-window-bar {
+  border-radius: 7px 7px 0 0;
+}
+
 .members-heading {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .members-heading h2 {
-  font-size: 24px;
-  font-weight: 650;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
 }
 
-.members-heading p {
-  font-size: 13px;
+.members-heading .members-subtitle {
   color: #7183a5;
+  font-size: 13px;
 }
 
 .members-toolbar {
   display: flex;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .members-section input,
 .members-section select {
-  border: 1px solid #d3dcf3;
-  border-radius: 6px;
-  padding: 10px 14px;
+  border: 2px solid #c3d0f1;
+  border-radius: 7px;
+  padding: 9px 14px;
   background: #ffffff;
   color: #3a4d75;
   font-size: 13px;
+}
+
+.members-section input:focus,
+.members-section select:focus {
+  border-color: #4668ed;
+  outline: none;
 }
 
 .member-search {
@@ -43,16 +60,15 @@
 }
 
 .role-filter {
-  min-width: 120px;
+  min-width: 130px;
 }
 
-/* Members table */
+/* Members: little rows, like the leaderboard */
 
 .members-list {
-  background: #ffffff;
-  border: 1px solid #d3dcf3;
-  border-radius: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .members-list-header,
@@ -61,22 +77,27 @@
   grid-template-columns: minmax(0, 1fr) 110px 36px;
   align-items: center;
   gap: 16px;
-  padding: 16px 20px;
 }
 
 .members-list-header {
-  font-size: 11px;
-  font-weight: 600;
-  color: #7183a5;
+  padding: 0 16px 2px;
+  color: #5575dc;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+  letter-spacing: 0.5px;
 }
 
 .member-row {
-  min-height: 72px;
-  border-top: 1px solid #dde5f6;
+  padding: 10px 14px;
+  border: 2px solid #dde5f6;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .member-row:hover {
-  background: #f6f8ff;
+  border-color: #bdcbed;
+  background: #f9faff;
 }
 
 .member-row .role-badge {
@@ -86,39 +107,58 @@
 .member-identity {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
+/* Soft rounded squares; profile photos are clipped to the same shape */
 .member-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  color: #ffffff;
-  font-size: 12px;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 2px solid #c3d0f1;
+  border-radius: 12px;
+  background: #f4f7ff;
+  box-shadow: 2px 2px 0 #a6b7e53d;
+  color: #5575dc;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 15px;
   font-weight: 600;
+}
+
+.member-avatar.tone-1 {
+  border-color: #9fd3c3;
+  background: #e3f3ef;
+  color: #3f8f7a;
+}
+
+.member-avatar.tone-2 {
+  border-color: #edc2d0;
+  background: #fff0f4;
+  color: #b34d6c;
 }
 
 .member-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .member-name {
-  font-size: 14px;
-  font-weight: 600;
   color: #24375c;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .member-email {
-  font-size: 12px;
   color: #7183a5;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -132,9 +172,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 5px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   color: #7183a5;
   cursor: pointer;
   font-size: 20px;
@@ -145,28 +186,33 @@
   display: none;
 }
 
-.member-menu summary:hover {
-  background: #f2f4fa;
+.member-menu summary:hover,
+.member-menu[open] summary {
+  border-color: #bdcbed;
+  background: #e6edff;
+  color: #3555cc;
 }
 
 .member-menu-content {
   position: absolute;
-  top: 35px;
+  top: 38px;
   right: 0;
-  width: 185px;
-  padding: 10px;
+  z-index: 30;
+  width: 190px;
+  padding: 12px;
+  border: 2px solid #c3d0f1;
+  border-radius: 9px;
   background: #ffffff;
-  border: 1px solid #d3dcf3;
-  border-radius: 7px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  z-index: 20;
+  box-shadow: 4px 4px 0 #a6b7e53d, 0 10px 24px #7188c233;
 }
 
 .member-menu-content label {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  color: #24375c;
   font-size: 12px;
+  font-weight: 800;
 }
 
 .member-menu-content select {
@@ -176,32 +222,33 @@
 .remove-member-button {
   width: 100%;
   margin-top: 10px;
-  padding: 9px;
-  border: none;
-  border-radius: 4px;
-  color: #dc2626;
-  background: #fef2f2;
+  padding: 8px 10px;
+  border: 1px solid #edc2d0;
+  border-radius: 6px;
+  background: #fff0f4;
+  color: #b34d6c;
   font-size: 12px;
+  font-weight: 800;
   text-align: left;
 }
 
-.remove-member-button:hover {
-  background: #fee2e2;
+.remove-member-button:hover:not(:disabled) {
+  background: #ffe3ec;
 }
 
-/* Add member form */
+/* Add member */
 
 .add-member-form {
   margin-top: 24px;
-  padding: 20px;
-  border: 1px solid #d3dcf3;
-  border-radius: 8px;
-  background: #ffffff;
+  padding: 18px 20px 20px;
+  border: 2px dashed #bdcbed;
+  border-radius: 10px;
+  background: #f9faffb3;
 }
 
 .add-member-form h3 {
-  font-size: 16px;
-  margin-bottom: 15px;
+  margin-bottom: 14px;
+  font-size: 18px;
 }
 
 .add-member-fields {
@@ -217,8 +264,10 @@
 
 .members-empty {
   padding: 24px;
-  text-align: center;
+  border: 2px dashed #bdcbed;
+  border-radius: 10px;
   color: #7183a5;
+  text-align: center;
 }
 
 /* Responsive layout */
@@ -231,13 +280,26 @@
 
   .member-row,
   .members-list-header {
-    grid-template-columns: minmax(0, 1fr) 70px 28px;
+    grid-template-columns: minmax(0, 1fr) 76px 30px;
     gap: 8px;
-    padding: 12px;
+  }
+
+  .members-list-header {
+    padding-inline: 12px;
+  }
+
+  .member-row {
+    padding: 10px;
   }
 
   .member-avatar {
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .member-identity {
+    gap: 10px;
   }
 }

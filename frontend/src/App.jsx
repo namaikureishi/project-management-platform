@@ -433,48 +433,65 @@ function App() {
 
           <main className="dashboard-content">
 
-            <div className="dashboard-heading">
+            <div className="project-window dashboard-window">
 
-              <div>
-                <h1>Current Projects</h1>
+              <div className="project-window-bar" aria-hidden="true">
+                <span>♡ projects.exe</span>
 
-                <p>
-                  Track active projects, team assignments,
-                  and delivery timelines.
-                </p>
+                <span className="project-window-controls">
+                  <span>−</span>
+                  <span>□</span>
+                  <span>×</span>
+                </span>
               </div>
 
-              <button
-                className="primary-button"
-                onClick={() =>
-                  createDialog.current.showModal()
-                }
-              >
-                Create New
-              </button>
+              <div className="project-window-body">
 
-            </div>
+                <div className="dashboard-heading">
 
-            {projects.length === 0 && (
-              <div className="empty-state">
-                <h3>No projects yet</h3>
+                  <div>
+                    <h1>Current Projects</h1>
 
-                <p>
-                  Create a project to get started.
-                </p>
+                    <p>
+                      Track active projects, team assignments,
+                      and delivery timelines.
+                    </p>
+                  </div>
+
+                  <button
+                    className="primary-button"
+                    onClick={() =>
+                      createDialog.current.showModal()
+                    }
+                  >
+                    Create New
+                  </button>
+
+                </div>
+
+                {projects.length === 0 && (
+                  <div className="empty-state">
+                    <h3>No projects yet</h3>
+
+                    <p>
+                      Create a project to get started.
+                    </p>
+                  </div>
+                )}
+
+                <div className="projects-grid">
+
+                  {projects.map(project => (
+                    <ProjectDashboardCard
+                      key={project.project_id}
+                      project={project}
+                      onView={handleViewProject}
+                    />
+                  ))}
+
+                </div>
+
               </div>
-            )}
-
-            <div className="projects-grid">
-
-              {projects.map(project => (
-                <ProjectDashboardCard
-                  key={project.project_id}
-                  project={project}
-                  onView={handleViewProject}
-                />
-              ))}
-
             </div>
 
             <dialog
